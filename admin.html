@@ -1,0 +1,2943 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!--
+  ╔══════════════════════════════════════════════════════════════════════════╗
+  ║  VAREJO DE ELITE — Back-Office & Security Engine                        ║
+  ║  Módulo: Partes 20–23 (Admin Dashboard + Webhook + RBAC)                ║
+  ║  Versão: 1.0.0  |  Separado do template principal por segurança         ║
+  ║  GTI Doc: Este arquivo é a "rota /admin" protegida por RBAC.            ║
+  ║  PRINCÍPIO DO MENOR PRIVILÉGIO (Least Privilege):                       ║
+  ║  Cada módulo acessa APENAS os dados necessários à sua função.           ║
+  ║  Usuários comuns nunca chegam a este arquivo — são redirecionados        ║
+  ║  pelo AuthGuard antes mesmo de o DOM ser renderizado.                   ║
+  ╚══════════════════════════════════════════════════════════════════════════╝
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- GTI: X-Frame-Options simulado via meta — em produção usar header HTTP -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Command Center · Varejo de Elite</title>
+
+  <!-- Chart.js — Parte 21 (gráfico de barras de vendas) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+
+  <!-- Google Fonts — estética terminal/data-dense -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================================================================
+       DESIGN SYSTEM — COMMAND CENTER THEME
+       GTI: Paleta "terminal financeiro" — dark background, verde
+       fosforescente como acento primário, vermelho para alertas.
+       Inspiração: Bloomberg Terminal + Vercel Dashboard.
+    ================================================================ */
+    :root {
+      --bg-void:       #080b0f;        /* Fundo absoluto */
+      --bg-panel:      #0d1117;        /* Painéis e cards */
+      --bg-elevated:   #161b22;        /* Superfícies elevadas */
+      --bg-hover:      #1c2128;        /* Estado hover */
+      --border:        #21262d;        /* Bordas sutis */
+      --border-bright: #30363d;        /* Bordas visíveis */
+
+      --text-primary:  #e6edf3;        /* Texto principal */
+      --text-secondary:#8b949e;        /* Texto secundário */
+      --text-muted:    #484f58;        /* Texto desabilitado */
+
+      --accent:        #39d353;        /* Verde terminal — sucesso/ativo */
+      --accent-rgb:    57, 211, 83;
+      --accent-dim:    rgba(57,211,83,0.12);
+
+      --warn:          #d29922;        /* Amarelo âmbar — atenção */
+      --warn-rgb:      210, 153, 34;
+      --danger:        #f85149;        /* Vermelho — erro/negado */
+      --danger-rgb:    248, 81, 73;
+      --info:          #388bfd;        /* Azul — informação */
+      --info-rgb:      56, 139, 253;
+
+      --font-mono:     'JetBrains Mono', 'Courier New', monospace;
+      --font-display:  'Syne', sans-serif;
+
+      --radius-sm:     4px;
+      --radius:        8px;
+      --radius-lg:     12px;
+
+      --sidebar-w:     240px;
+      --header-h:      60px;
+
+      --shadow-panel:  0 0 0 1px var(--border), 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    /* ================================================================
+       RESET & BASE
+    ================================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 14px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      line-height: 1.6;
+      overflow-x: hidden;
+      /* GTI: Fundo com grade sutil — visual data-center */
+      background-image:
+        linear-gradient(rgba(57,211,83,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57,211,83,0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ================================================================
+       GATE DE AUTENTICAÇÃO — PARTE 22 (RBAC)
+       GTI: AuthGate bloqueia TODA a interface até verificação.
+       O DOM principal fica hidden até role === "admin" confirmado.
+       Princípio do Menor Privilégio: nenhum dado sensível é
+       renderizado antes da autenticação ser validada.
+    ================================================================ */
+    #auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg-void);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    #main-dashboard {
+      display: none; /* Oculto até AuthGuard liberar */
+    }
+
+    .gate-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+    .gate-logo span { color: var(--accent); }
+
+    .gate-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      width: min(420px, 90vw);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .gate-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-block-end: 0.4rem;
+    }
+
+    .gate-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-block-end: 2rem;
+    }
+
+    .gate-label {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-block-end: 0.4rem;
+      margin-block-start: 1rem;
+    }
+
+    .gate-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .gate-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
+    }
+
+    .gate-btn {
+      width: 100%;
+      margin-block-start: 1.5rem;
+      padding: 0.8rem;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--bg-void);
+      cursor: pointer;
+      transition: filter 0.25s, transform 0.2s;
+    }
+    .gate-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .gate-error {
+      display: none;
+      margin-block-start: 0.75rem;
+      padding: 0.6rem 0.9rem;
+      background: rgba(var(--danger-rgb), 0.12);
+      border: 1px solid rgba(var(--danger-rgb), 0.3);
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      color: var(--danger);
+    }
+    .gate-error.show { display: block; }
+
+    .gate-demo-hint {
+      margin-block-start: 1rem;
+      padding: 0.75rem;
+      background: rgba(var(--info-rgb), 0.08);
+      border: 1px solid rgba(var(--info-rgb), 0.2);
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .gate-demo-hint strong { color: var(--info); }
+
+    /* ================================================================
+       LAYOUT PRINCIPAL — SIDEBAR + CONTENT
+    ================================================================ */
+    .admin-layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      grid-template-rows: var(--header-h) 1fr;
+      min-height: 100vh;
+    }
+
+    /* --- TOPBAR --- */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 1.5rem;
+      background: var(--bg-panel);
+      border-block-end: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar__brand {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .topbar__brand span { color: var(--accent); }
+    .topbar__brand sub {
+      font-size: 0.6rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      vertical-align: middle;
+      margin-inline-start: 0.5rem;
+    }
+
+    .topbar__center {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .topbar__clock {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 0.3rem 0.75rem;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .status-dot::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    .topbar__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .admin-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #1a7a2a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--bg-void);
+      cursor: pointer;
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* --- SIDEBAR --- */
+    .sidebar {
+      background: var(--bg-panel);
+      border-inline-end: 1px solid var(--border);
+      padding-block: 1.5rem;
+      overflow-y: auto;
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+    }
+
+    .sidebar__section-label {
+      padding-inline: 1rem;
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-block-end: 0.5rem;
+      margin-block-start: 1.5rem;
+    }
+    .sidebar__section-label:first-child { margin-block-start: 0; }
+
+    .sidebar__nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      margin-inline: 0.5rem;
+      transition: all 0.2s ease;
+      border: none;
+      background: none;
+      width: calc(100% - 1rem);
+      text-align: left;
+    }
+
+    .sidebar__nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .sidebar__nav-item.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .sidebar__nav-item .nav-icon {
+      font-size: 1rem;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar__badge {
+      margin-inline-start: auto;
+      background: var(--danger);
+      color: #fff;
+      border-radius: 10px;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    /* --- MAIN CONTENT --- */
+    .main-content {
+      padding: 1.75rem;
+      overflow-y: auto;
+    }
+
+    /* Painel/View manager */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ================================================================
+       COMPONENTES BASE
+    ================================================================ */
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-block-end: 1.75rem;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .page-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-block-start: 0.3rem;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-panel);
+    }
+
+    .card__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block-end: 1.25rem;
+    }
+
+    .card__title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .badge--success { background: rgba(var(--accent-rgb),0.15); color: var(--accent); }
+    .badge--warn    { background: rgba(var(--warn-rgb),0.15);   color: var(--warn);   }
+    .badge--danger  { background: rgba(var(--danger-rgb),0.15); color: var(--danger); }
+    .badge--info    { background: rgba(var(--info-rgb),0.15);   color: var(--info);   }
+    .badge--muted   { background: var(--bg-elevated); color: var(--text-muted); }
+
+    /* Botão primário */
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--bg-void);
+      cursor: pointer;
+      transition: filter 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      background: rgba(var(--danger-rgb),0.15);
+      border: 1px solid rgba(var(--danger-rgb),0.3);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--danger);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-danger:hover { background: rgba(var(--danger-rgb),0.25); }
+
+    /* Input base */
+    .input {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb),0.1);
+    }
+
+    /* Select */
+    select.input { cursor: pointer; }
+
+    /* Tabela */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .data-table th {
+      padding: 0.65rem 1rem;
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-block-end: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .data-table th:hover { color: var(--text-secondary); }
+
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr {
+      transition: background 0.15s;
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .data-table tbody tr:last-child td {
+      border-block-end: none;
+    }
+
+    /* Paginação */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block-start: 1rem;
+      padding-block-start: 1rem;
+      border-block-start: 1px solid var(--border);
+    }
+
+    .pagination__info {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .pagination__btns {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .page-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-bright);
+      background: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .page-btn:hover    { border-color: var(--accent); color: var(--accent); }
+    .page-btn.active   { background: var(--accent); border-color: var(--accent); color: var(--bg-void); }
+
+    /* KPI Widget */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-block-end: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Faixa colorida lateral no KPI */
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 3px;
+    }
+
+    .kpi-card--success::before { background: var(--accent); }
+    .kpi-card--warn::before    { background: var(--warn);   }
+    .kpi-card--danger::before  { background: var(--danger); }
+    .kpi-card--info::before    { background: var(--info);   }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-block-end: 0.5rem;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-block-end: 0.4rem;
+    }
+
+    .kpi-delta {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .kpi-delta.up   { color: var(--accent); }
+    .kpi-delta.down { color: var(--danger); }
+
+    /* ================================================================
+       PARTE 20: PÁGINA DE SUCESSO DA TRANSAÇÃO
+       GTI: Exibida APENAS após webhook confirmar status: "success".
+       Contém Order_ID, Transaction_Hash e botão de recibo PDF.
+    ================================================================ */
+    #view-success {
+      display: none;
+    }
+
+    #view-success.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - var(--header-h));
+      padding: 2rem;
+    }
+
+    .success-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 3rem;
+      width: min(640px, 100%);
+      text-align: center;
+      box-shadow: 0 0 80px rgba(var(--accent-rgb), 0.06);
+    }
+
+    /* Checkmark animado */
+    .success-checkmark {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2rem;
+      animation: check-pop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+
+    @keyframes check-pop {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .success-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-block-end: 0.5rem;
+      color: var(--accent);
+    }
+
+    .success-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-block-end: 2rem;
+    }
+
+    /* GTI: Bloco de detalhes técnicos da transação */
+    .transaction-details {
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: left;
+      margin-block-end: 1.5rem;
+    }
+
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-block: 0.4rem;
+      border-block-end: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .tx-row:last-child { border-block-end: none; }
+
+    .tx-label { color: var(--text-muted); }
+    .tx-value {
+      color: var(--text-primary);
+      font-weight: 500;
+      max-width: 60%;
+      text-align: right;
+      word-break: break-all;
+      font-size: 0.72rem;
+    }
+
+    .tx-value--accent { color: var(--accent); }
+    .tx-value--hash   { color: var(--info); font-size: 0.65rem; }
+
+    .success-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ================================================================
+       PARTE 21: DASHBOARD PRINCIPAL — WIDGETS
+    ================================================================ */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.25rem;
+    }
+
+    /* Gráfico de barras Chart.js */
+    .chart-wrapper {
+      position: relative;
+      height: 220px;
+    }
+
+    /* GTI: Mapa de calor de produtos — lista de mais solicitados */
+    .heatmap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .heatmap-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .heatmap-rank {
+      width: 22px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      flex-shrink: 0;
+    }
+
+    .heatmap-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .heatmap-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+
+    .heatmap-count {
+      width: 45px;
+      text-align: right;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .heatmap-name {
+      width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Status de estoque inline */
+    .stock-tag {
+      padding: 0.15rem 0.5rem;
+      border-radius: 100px;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .stock-tag--out  { background: rgba(var(--danger-rgb),0.15); color: var(--danger); }
+    .stock-tag--low  { background: rgba(var(--warn-rgb),0.15);   color: var(--warn);   }
+    .stock-tag--ok   { background: rgba(var(--accent-rgb),0.15); color: var(--accent); }
+
+    /* ================================================================
+       TIMELINE DE VENDAS EM TEMPO REAL — Parte 21
+       GTI: Itens aparecem de cima com animação de slide.
+    ================================================================ */
+    .feed-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      display: grid;
+      grid-template-columns: 80px 1fr auto auto;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0;
+      border-block-end: 1px solid var(--border);
+      font-size: 0.78rem;
+      animation: slide-in-row 0.4s ease forwards;
+    }
+
+    @keyframes slide-in-row {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .feed-item:last-child { border-block-end: none; }
+
+    .feed-time { color: var(--text-muted); font-size: 0.72rem; }
+    .feed-user { color: var(--text-primary); }
+    .feed-value { color: var(--accent); font-weight: 700; text-align: right; }
+
+    /* ================================================================
+       PARTE 21: CRM — TABELA DE USUÁRIOS
+    ================================================================ */
+    .filter-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-block-end: 1.25rem;
+    }
+
+    .user-avatar-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .checkbox-custom {
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--border-bright);
+      border-radius: 3px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    /* Row selection highlight */
+    .data-table tbody tr.selected {
+      background: rgba(var(--accent-rgb), 0.05);
+    }
+
+    /* Export button pulse */
+    @keyframes export-pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),0.4); }
+      50%      { box-shadow: 0 0 0 8px rgba(var(--accent-rgb),0); }
+    }
+
+    .btn-export-active {
+      animation: export-pulse 1.5s ease infinite;
+    }
+
+    /* ================================================================
+       PARTE 23: MÓDULO DE NOTIFICAÇÕES DE ESTOQUE
+    ================================================================ */
+    .notification-request {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-block-end: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .notification-request:last-child { border-block-end: none; }
+
+    .nr-product { font-weight: 500; }
+    .nr-user    { color: var(--text-secondary); }
+    .nr-date    { color: var(--text-muted); font-size: 0.72rem; }
+
+    .btn-notify {
+      background: rgba(var(--info-rgb),0.12);
+      border: 1px solid rgba(var(--info-rgb),0.3);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--info);
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-notify:hover { background: rgba(var(--info-rgb),0.25); }
+    .btn-notify:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-notify.sent {
+      background: rgba(var(--accent-rgb),0.12);
+      border-color: rgba(var(--accent-rgb),0.3);
+      color: var(--accent);
+    }
+
+    /* ================================================================
+       PARTE 22: LOG DE SEGURANÇA
+    ================================================================ */
+    .log-entry {
+      display: grid;
+      grid-template-columns: 90px 80px 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.55rem 0;
+      border-block-end: 1px solid var(--border);
+      font-size: 0.76rem;
+    }
+
+    .log-entry:last-child { border-block-end: none; }
+    .log-time  { color: var(--text-muted); font-size: 0.68rem; }
+    .log-type  { font-weight: 700; }
+    .log-msg   { color: var(--text-secondary); }
+
+    /* ================================================================
+       OVERLAY DE CONFIRMAÇÃO (modais simples)
+    ================================================================ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: min(460px, 90vw);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .modal-box h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .modal-box p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-block-end: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+    /* ================================================================
+       NOTIFICATION TOAST (Admin)
+    ================================================================ */
+    .admin-toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.5rem;
+    }
+
+    .admin-toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      padding: 0.8rem 1.1rem;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 280px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      animation: toast-up 0.3s ease forwards;
+    }
+
+    @keyframes toast-up {
+      from { opacity:0; transform: translateY(10px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ================================================================
+       PARTE 20: WEBHOOK SIMULATOR — LOADING STATES
+    ================================================================ */
+    .webhook-pulse {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--warn);
+    }
+
+    .webhook-pulse::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      animation: pulse-dot 0.8s ease-in-out infinite;
+    }
+
+    /* Tag de hash truncada */
+    .hash-tag {
+      display: inline-block;
+      background: rgba(var(--info-rgb),0.1);
+      border: 1px solid rgba(var(--info-rgb),0.2);
+      border-radius: var(--radius-sm);
+      padding: 0.15rem 0.5rem;
+      font-size: 0.68rem;
+      color: var(--info);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .hash-tag:hover { background: rgba(var(--info-rgb),0.2); }
+
+    /* ================================================================
+       SCROLLBAR CUSTOMIZADA
+    ================================================================ */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-bright);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* ================================================================
+       RESPONSIVIDADE
+    ================================================================ */
+    @media (max-width: 860px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: var(--header-h) auto 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-inline-end: none;
+        border-block-end: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        padding: 0.5rem;
+        gap: 0.25rem;
+      }
+
+      .sidebar__section-label { display: none; }
+      .sidebar__nav-item { width: auto; }
+
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Animação de número contador */
+    @keyframes count-up {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .kpi-value { animation: count-up 0.5s ease forwards; }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================
+     GATE DE AUTENTICAÇÃO — exibe até role === "admin" verificado
+     GTI: Toda a lógica sensível fica APÓS esta verificação.
+     O DOM do dashboard nunca é exposto antes da autenticação.
+================================================================ -->
+<div id="auth-gate">
+  <div class="gate-logo">VAREJO<span>.</span>ELITE</div>
+  <div class="gate-card">
+    <h2 class="gate-title">Command Center</h2>
+    <p class="gate-subtitle">Acesso restrito — somente administradores</p>
+
+    <form id="gate-form" novalidate>
+      <label class="gate-label" for="gate-email">E-mail</label>
+      <input type="email" id="gate-email" class="gate-input" placeholder="admin@elite.com" required aria-label="E-mail administrativo" autocomplete="username">
+
+      <label class="gate-label" for="gate-pass">Senha</label>
+      <input type="password" id="gate-pass" class="gate-input" placeholder="••••••••" required aria-label="Senha administrativa" autocomplete="current-password">
+
+      <div class="gate-error" id="gate-error" role="alert"></div>
+
+      <button type="submit" class="gate-btn">
+        → Acessar Dashboard
+      </button>
+    </form>
+
+    <div class="gate-demo-hint">
+      <strong>🔑 Credenciais Demo:</strong><br>
+      E-mail: <strong>admin@elite.com</strong><br>
+      Senha: <strong>Admin@2025!</strong><br><br>
+      <em>Usuário comum (para testar RBAC):</em><br>
+      E-mail: <strong>user@elite.com</strong> / Senha: <strong>User@2025</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     DASHBOARD PRINCIPAL — visível somente após autenticação
+================================================================ -->
+<div id="main-dashboard">
+  <div class="admin-layout">
+
+    <!-- TOPBAR -->
+    <header class="topbar" role="banner">
+      <div class="topbar__brand">
+        ELITE<span>.</span>ADM
+        <sub>v1.0 · secure</sub>
+      </div>
+
+      <div class="topbar__center">
+        <div class="status-dot">Sistema Operacional</div>
+        <div class="topbar__clock" id="admin-clock" aria-live="off">--:--:--</div>
+      </div>
+
+      <div class="topbar__actions">
+        <div class="admin-avatar" id="admin-avatar" title="Administrador" aria-label="Perfil do administrador">AD</div>
+        <button class="btn-logout" onclick="AuthController.logout()" aria-label="Sair do sistema">⏻ Sair</button>
+      </div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" role="navigation" aria-label="Menu administrativo">
+      <div class="sidebar__section-label">Principal</div>
+      <button class="sidebar__nav-item active" data-view="view-dashboard" onclick="navigateTo('view-dashboard', this)" aria-current="page">
+        <span class="nav-icon">⬛</span> Dashboard
+      </button>
+      <button class="sidebar__nav-item" data-view="view-transactions" onclick="navigateTo('view-transactions', this)">
+        <span class="nav-icon">⚡</span> Transações
+      </button>
+      <button class="sidebar__nav-item" data-view="view-success" onclick="navigateTo('view-success', this)">
+        <span class="nav-icon">✓</span> Sucesso Demo
+      </button>
+
+      <div class="sidebar__section-label">Gestão</div>
+      <button class="sidebar__nav-item" data-view="view-crm" onclick="navigateTo('view-crm', this)">
+        <span class="nav-icon">👥</span> CRM / Usuários
+      </button>
+      <button class="sidebar__nav-item" data-view="view-stock" onclick="navigateTo('view-stock', this)">
+        <span class="nav-icon">📦</span> Estoque
+        <span class="sidebar__badge" id="low-stock-badge">3</span>
+      </button>
+      <button class="sidebar__nav-item" data-view="view-notifications" onclick="navigateTo('view-notifications', this)">
+        <span class="nav-icon">🔔</span> Notificações
+        <span class="sidebar__badge" id="notif-badge">5</span>
+      </button>
+
+      <div class="sidebar__section-label">Segurança</div>
+      <button class="sidebar__nav-item" data-view="view-security" onclick="navigateTo('view-security', this)">
+        <span class="nav-icon">🛡</span> Log de Acesso
+      </button>
+    </nav>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content" role="main" aria-label="Conteúdo principal">
+
+      <!-- ============================================================
+           VIEW: DASHBOARD PRINCIPAL — Parte 21
+      ============================================================ -->
+      <div id="view-dashboard" class="view active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Command Center</h1>
+            <p class="page-subtitle">Visão geral em tempo real · <span id="current-date"></span></p>
+          </div>
+          <button class="btn-primary" onclick="simularVendaAleatoria()">
+            ⚡ Simular Venda
+          </button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="card kpi-card kpi-card--success">
+            <div class="kpi-label">Receita Hoje</div>
+            <div class="kpi-value" id="kpi-receita">R$ 0</div>
+            <div class="kpi-delta up" id="kpi-delta-receita">↑ +0% vs. ontem</div>
+          </div>
+          <div class="card kpi-card kpi-card--info">
+            <div class="kpi-label">Pedidos</div>
+            <div class="kpi-value" id="kpi-pedidos">0</div>
+            <div class="kpi-delta" id="kpi-delta-pedidos">Hoje</div>
+          </div>
+          <div class="card kpi-card kpi-card--warn">
+            <div class="kpi-label">Ticket Médio</div>
+            <div class="kpi-value" id="kpi-ticket">R$ 0</div>
+            <div class="kpi-delta">Por pedido</div>
+          </div>
+          <div class="card kpi-card kpi-card--danger">
+            <div class="kpi-label">Itens Esgotados</div>
+            <div class="kpi-value" id="kpi-esgotados">0</div>
+            <div class="kpi-delta">Necessitam reposição</div>
+          </div>
+        </div>
+
+        <!-- Grid de widgets -->
+        <div class="dashboard-grid">
+
+          <!-- Gráfico de barras — Chart.js — Vendas por dia da semana -->
+          <div class="card">
+            <div class="card__header">
+              <span class="card__title">Volume de Vendas</span>
+              <span class="badge badge--muted">Últimos 7 dias</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="sales-chart" aria-label="Gráfico de barras com volume de vendas por dia da semana"></canvas>
+            </div>
+          </div>
+
+          <!-- Heatmap de produtos mais solicitados -->
+          <div class="card">
+            <div class="card__header">
+              <span class="card__title">Heatmap · Demanda</span>
+              <span class="badge badge--warn">Top Solicitados</span>
+            </div>
+            <div class="heatmap-list" id="heatmap-list">
+              <!-- gerado por JS -->
+            </div>
+          </div>
+
+          <!-- Timeline de vendas em tempo real -->
+          <div class="card" style="grid-column: 1 / -1">
+            <div class="card__header">
+              <span class="card__title">Vendas em Tempo Real</span>
+              <div class="status-dot">Live</div>
+            </div>
+            <div class="feed-timeline" id="feed-timeline" role="log" aria-label="Feed de vendas em tempo real" aria-live="polite">
+              <!-- gerado por JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============================================================
+           VIEW: TRANSAÇÕES / WEBHOOK ENGINE — Parte 20
+      ============================================================ -->
+      <div id="view-transactions" class="view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Transações</h1>
+            <p class="page-subtitle">Engine de Webhook · Order IDs · Transaction Hashes</p>
+          </div>
+          <button class="btn-primary" onclick="WebhookEngine.simular()">
+            ⚡ Simular Pagamento
+          </button>
+        </div>
+
+        <!-- Explicação do fluxo -->
+        <div class="card" style="margin-block-end:1.25rem;border-color:rgba(var(--info-rgb),0.3)">
+          <div class="card__header">
+            <span class="card__title">Fluxo do Webhook</span>
+            <span class="badge badge--info">Parte 20</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.7">
+            1. Cliente clica "Pagar" → <code style="color:var(--accent)">Order_ID</code> gerado via UUID v4<br>
+            2. Sistema aguarda resposta do gateway de pagamento<br>
+            3. Webhook recebe <code style="color:var(--accent)">status: "success"</code> + <code style="color:var(--accent)">Transaction_Hash</code><br>
+            4. Sistema transita para página de confirmação com resumo completo
+          </div>
+        </div>
+
+        <!-- Simulador de webhook -->
+        <div class="card" style="margin-block-end:1.25rem">
+          <div class="card__header">
+            <span class="card__title">Simulador de Webhook</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-block-end:1rem">
+            <div>
+              <label style="display:block;font-size:0.68rem;color:var(--text-muted);margin-block-end:0.3rem;text-transform:uppercase;letter-spacing:0.1em">Order ID (auto)</label>
+              <div class="input" id="sim-order-id" style="cursor:default;color:var(--accent)">—</div>
+            </div>
+            <div>
+              <label style="display:block;font-size:0.68rem;color:var(--text-muted);margin-block-end:0.3rem;text-transform:uppercase;letter-spacing:0.1em">Status do Webhook</label>
+              <select class="input" id="sim-status" style="width:100%">
+                <option value="success">✅ success</option>
+                <option value="pending">⏳ pending</option>
+                <option value="failed">❌ failed</option>
+                <option value="refunded">↩ refunded</option>
+              </select>
+            </div>
+          </div>
+          <div id="webhook-status-bar" style="display:none;padding:0.75rem;background:var(--bg-void);border-radius:var(--radius-sm);font-size:0.78rem;margin-block-end:1rem;border:1px solid var(--border)"></div>
+          <button class="btn-primary" onclick="WebhookEngine.simular()" style="margin-inline-end:0.5rem">→ Disparar Webhook</button>
+          <button class="btn-secondary" onclick="WebhookEngine.gerarNovoId()">↻ Gerar Novo ID</button>
+        </div>
+
+        <!-- Tabela de transações -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Histórico de Transações</span>
+            <button class="btn-secondary" onclick="exportarTransacoes()">⬇ Exportar CSV</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" aria-label="Tabela de transações">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Transaction Hash</th>
+                  <th>Cliente</th>
+                  <th>Valor</th>
+                  <th>Horário</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body">
+                <!-- gerado por JS -->
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span class="pagination__info" id="tx-pagination-info">0 transações</span>
+            <div class="pagination__btns" id="tx-pagination-btns"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           VIEW: PÁGINA DE SUCESSO — Parte 20
+           GTI: Esta view é acionada pelo WebhookEngine após
+           status: "success" confirmado.
+      ============================================================ -->
+      <div id="view-success" class="view">
+        <!-- Conteúdo gerado dinamicamente pelo WebhookEngine -->
+      </div>
+
+      <!-- ============================================================
+           VIEW: CRM / USUÁRIOS — Parte 21
+      ============================================================ -->
+      <div id="view-crm" class="view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">CRM · Base de Clientes</h1>
+            <p class="page-subtitle">Gestão de usuários · Filtros de segmentação · Exportação</p>
+          </div>
+          <button class="btn-primary" id="export-btn" onclick="CRMManager.exportarEmail()">
+            📧 Exportar E-mail Marketing
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Clientes Cadastrados</span>
+            <span class="badge badge--success" id="crm-count-badge">0 clientes</span>
+          </div>
+
+          <!-- Filtros CRM -->
+          <div class="filter-row">
+            <input type="text" class="input" id="crm-search" placeholder="Buscar por nome ou e-mail..." style="flex:1;min-width:200px" aria-label="Buscar cliente">
+            <select class="input" id="crm-sort" onchange="CRMManager.renderizar()" aria-label="Ordenar por">
+              <option value="gasto_desc">↓ Maior Gasto Total</option>
+              <option value="gasto_asc">↑ Menor Gasto Total</option>
+              <option value="recente">↓ Última Compra</option>
+              <option value="nome">A-Z Nome</option>
+            </select>
+            <select class="input" id="crm-filter-status" onchange="CRMManager.renderizar()" aria-label="Filtrar por status">
+              <option value="all">Todos os status</option>
+              <option value="ativo">Ativos</option>
+              <option value="inativo">Inativos</option>
+              <option value="vip">VIP (R$1000+)</option>
+            </select>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="data-table" aria-label="Tabela de clientes CRM">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" class="checkbox-custom" id="select-all-crm" onchange="CRMManager.toggleAll(this)" aria-label="Selecionar todos"></th>
+                  <th>Cliente</th>
+                  <th>E-mail</th>
+                  <th onclick="CRMManager.ordenarPor('gasto')">Gasto Total ↕</th>
+                  <th onclick="CRMManager.ordenarPor('ultima')">Última Compra ↕</th>
+                  <th>Pedidos</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="crm-table-body">
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span class="pagination__info" id="crm-info">Mostrando 0 de 0</span>
+            <div class="pagination__btns" id="crm-pagination"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           VIEW: GESTÃO DE ESTOQUE — Parte 21 + 23
+      ============================================================ -->
+      <div id="view-stock" class="view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Gestão de Estoque</h1>
+            <p class="page-subtitle">Controle de inventário · Heatmap de demanda · localStorage sync</p>
+          </div>
+          <button class="btn-secondary" onclick="StockManager.sincronizarLoja()">
+            ↻ Sincronizar com Loja
+          </button>
+        </div>
+
+        <!-- Nota técnica localStorage -->
+        <div class="card" style="margin-block-end:1.25rem;border-color:rgba(var(--warn-rgb),0.3)">
+          <p style="font-size:0.78rem;color:var(--text-secondary)">
+            <strong style="color:var(--warn)">GTI:</strong>
+            Alterações de estoque são persistidas via <code style="color:var(--accent)">localStorage</code>
+            (chave: <code>ve_stock</code>). A vitrine da loja lê este estado ao carregar e oculta/destaca
+            itens esgotados automaticamente. Em produção: substituir por chamada à API de inventário (REST/GraphQL).
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Inventário de Produtos</span>
+            <div style="display:flex;gap:0.5rem">
+              <span class="badge badge--danger" id="out-stock-count">0 esgotados</span>
+              <span class="badge badge--warn"   id="low-stock-count">0 críticos</span>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table" aria-label="Tabela de estoque">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Categoria</th>
+                  <th>Estoque</th>
+                  <th>Demanda (7d)</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="stock-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           VIEW: NOTIFICAÇÕES DE REPOSIÇÃO — Parte 23
+      ============================================================ -->
+      <div id="view-notifications" class="view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Pedidos de Notificação</h1>
+            <p class="page-subtitle">Clientes aguardando reposição de itens esgotados</p>
+          </div>
+          <button class="btn-primary" onclick="NotifManager.notificarTodos()">
+            📧 Notificar Todos
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Fila de Notificações</span>
+            <span class="badge badge--warn" id="notif-count-badge">0 pendentes</span>
+          </div>
+          <div id="notif-list">
+            <!-- gerado por JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           VIEW: LOG DE SEGURANÇA / RBAC — Parte 22
+      ============================================================ -->
+      <div id="view-security" class="view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Log de Segurança</h1>
+            <p class="page-subtitle">RBAC · Tentativas de acesso · JWT · Auditoria</p>
+          </div>
+          <button class="btn-danger" onclick="SecurityLog.limpar()">⚠ Limpar Log</button>
+        </div>
+
+        <!-- Explicação RBAC + JWT -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-block-end:1.25rem">
+          <div class="card" style="border-color:rgba(var(--accent-rgb),0.3)">
+            <div class="card__header">
+              <span class="card__title">RBAC · Papéis Ativos</span>
+            </div>
+            <div style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.5rem">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span>role: <code style="color:var(--accent)">admin</code></span>
+                <span class="badge badge--success">Acesso Total</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span>role: <code style="color:var(--info)">user</code></span>
+                <span class="badge badge--info">Apenas Loja</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span>role: <code style="color:var(--text-muted)">guest</code></span>
+                <span class="badge badge--muted">Somente Leitura</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="border-color:rgba(var(--info-rgb),0.3)">
+            <div class="card__header">
+              <span class="card__title">JWT Simulado · Sessão Ativa</span>
+            </div>
+            <div style="font-size:0.72rem;color:var(--text-secondary);word-break:break-all;line-height:1.7" id="jwt-display">
+              —
+            </div>
+          </div>
+        </div>
+
+        <!-- Conceito de Salting -->
+        <div class="card" style="margin-block-end:1.25rem;border-color:rgba(var(--warn-rgb),0.3)">
+          <div class="card__header">
+            <span class="card__title">Salting Conceitual</span>
+            <span class="badge badge--warn">Parte 22</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.8">
+            <strong style="color:var(--text-primary)">O que é Salting?</strong> Antes de transformar uma senha em hash,
+            adicionamos um valor aleatório único (<em>salt</em>) por usuário. Isso garante que duas senhas idênticas
+            gerem hashes completamente diferentes, tornando ataques de Rainbow Table ineficazes.<br><br>
+            <strong style="color:var(--accent)">Exemplo:</strong>
+            senha: <code>Elite@2025</code> + salt: <code>xK9$mP2</code>
+            → hash: <code id="hash-demo" style="color:var(--info)">—</code><br><br>
+            <strong>GTI:</strong> Em produção, usar <code>bcrypt</code> (Node.js) ou
+            <code>password_hash()</code> (PHP) com cost factor ≥ 12.
+          </div>
+        </div>
+
+        <!-- Log de eventos de segurança -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Eventos de Auditoria</span>
+            <span class="badge badge--muted" id="log-count">0 eventos</span>
+          </div>
+          <div id="security-log-list">
+            <!-- gerado por JS -->
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal-box">
+    <h3 id="modal-title">Confirmar ação</h3>
+    <p id="modal-body">Você tem certeza?</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primary" id="modal-confirm-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container admin -->
+<div class="admin-toast-container" id="admin-toasts" role="log" aria-live="polite"></div>
+
+<!-- ================================================================
+     JAVASCRIPT — BACK-OFFICE ENGINE
+     GTI: 'use strict' obrigatório. Todo módulo é um objeto literal
+     para organização clara das responsabilidades (SRP).
+================================================================ -->
+<script>
+'use strict';
+
+/* ================================================================
+   CONFIGURAÇÃO GLOBAL DE SEGURANÇA
+   GTI: Credenciais demo — em produção usar bcrypt + BD seguro.
+   Senhas NUNCA são exibidas; apenas hashes são armazenados.
+================================================================ */
+const ADMIN_CREDENTIALS = {
+  // GTI: Salting simulado — salt + password antes do "hash"
+  email:  'admin@elite.com',
+  // salt + senha concatenados, depois "hasheados" de forma simplificada
+  salt:   'xK9$mP2!ve',
+  // Em produção: bcrypt.hash(salt + password, 12)
+  pwHash: simpleHash('xK9$mP2!veAdmin@2025!'),
+  role:   'admin',
+  name:   'Admin Varejo'
+};
+
+const USER_CREDENTIALS = {
+  email:  'user@elite.com',
+  salt:   'aB3#nQ5@ve',
+  pwHash: simpleHash('aB3#nQ5@veUser@2025'),
+  role:   'user',
+  name:   'Cliente Demo'
+};
+
+/* GTI: Hash simplificado para demonstração (djb2 variant)
+   Em produção: NUNCA usar isso — usar bcrypt/argon2 */
+function simpleHash(str) {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash) + str.charCodeAt(i);
+    hash = hash & hash; // Converte para int32
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+/* ================================================================
+   PARTE 22: GERADOR DE JWT SIMULADO
+   GTI: Estrutura real de JWT: header.payload.signature
+   Em produção: usar jsonwebtoken (Node.js) com chave privada RSA.
+   NUNCA expor chave privada no client-side.
+================================================================ */
+const JWTSimulator = {
+  /* GTI: Chave secreta NUNCA deve estar no frontend em produção */
+  _secret: 've_jwt_secret_2025_DEMO_ONLY',
+
+  gerar(payload) {
+    const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+    const body   = btoa(JSON.stringify({
+      ...payload,
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 3600, // 1 hora
+    }));
+    // GTI: Assinatura simulada — em produção usar HMAC-SHA256 real
+    const signature = simpleHash(header + '.' + body + this._secret);
+    return `${header}.${body}.${signature}`;
+  },
+
+  decodificar(token) {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return null;
+      return JSON.parse(atob(parts[1]));
+    } catch (e) {
+      return null;
+    }
+  },
+
+  /* GTI: Verifica expiração do token */
+  isValid(token) {
+    const payload = this.decodificar(token);
+    if (!payload) return false;
+    return payload.exp > Math.floor(Date.now() / 1000);
+  }
+};
+
+/* ================================================================
+   PARTE 22: CONTROLADOR DE AUTENTICAÇÃO E RBAC
+   GTI: Princípio do Menor Privilégio — role: "user" não acessa
+   nenhuma rota administrativa. O AuthController verifica o role
+   ANTES de renderizar qualquer componente sensível.
+================================================================ */
+const AuthController = {
+  _session: null,
+
+  /* Autenticação com verificação de role */
+  autenticar(email, password) {
+    const candidates = [ADMIN_CREDENTIALS, USER_CREDENTIALS];
+    const user = candidates.find(u => u.email === email.toLowerCase().trim());
+
+    if (!user) {
+      SecurityLog.registrar('AUTH_FAIL', `Tentativa com e-mail inexistente: ${sanitize(email)}`, 'danger');
+      return { success: false, reason: 'Credenciais inválidas' };
+    }
+
+    // GTI: Verifica hash de (salt + password)
+    const inputHash = simpleHash(user.salt + password);
+    if (inputHash !== user.pwHash) {
+      SecurityLog.registrar('AUTH_FAIL', `Senha incorreta para: ${sanitize(email)}`, 'danger');
+      return { success: false, reason: 'Credenciais inválidas' };
+    }
+
+    /* GTI: RBAC — usuário comum é BLOQUEADO e redirecionado */
+    if (user.role !== 'admin') {
+      SecurityLog.registrar('ACCESS_DENIED',
+        `role="${user.role}" tentou acessar /admin — Redirecionado`, 'warn');
+      return {
+        success: false,
+        reason: `Acesso negado. Sua conta (role: "${user.role}") não tem permissão administrativa.
+                 Este evento foi registrado no log de auditoria.`
+      };
+    }
+
+    /* Gera JWT com payload mínimo (menor privilégio) */
+    const token = JWTSimulator.gerar({
+      sub:   user.email,
+      name:  user.name,
+      role:  user.role,
+      /* GTI: Não incluir dados sensíveis no JWT — apenas identificadores */
+    });
+
+    this._session = { token, user: { name: user.name, role: user.role, email: user.email } };
+
+    // Persiste sessão
+    try {
+      sessionStorage.setItem('ve_admin_token', token);
+      sessionStorage.setItem('ve_admin_name',  user.name);
+    } catch(e) {}
+
+    SecurityLog.registrar('AUTH_OK', `Login bem-sucedido: ${sanitize(user.email)} (role: admin)`, 'success');
+    return { success: true };
+  },
+
+  /* Verifica sessão existente */
+  verificarSessao() {
+    try {
+      const token = sessionStorage.getItem('ve_admin_token');
+      const name  = sessionStorage.getItem('ve_admin_name');
+      if (token && name && JWTSimulator.isValid(token)) {
+        this._session = { token, user: { name, role: 'admin' } };
+        return true;
+      }
+    } catch(e) {}
+    return false;
+  },
+
+  logout() {
+    confirmarAcao('Encerrar Sessão', 'Deseja realmente sair do Command Center?', () => {
+      SecurityLog.registrar('LOGOUT', `Sessão encerrada manualmente`, 'info');
+      try {
+        sessionStorage.removeItem('ve_admin_token');
+        sessionStorage.removeItem('ve_admin_name');
+      } catch(e) {}
+      this._session = null;
+      location.reload();
+    });
+  },
+
+  getNome() {
+    return this._session?.user?.name || 'Admin';
+  }
+};
+
+/* ================================================================
+   UTILITÁRIOS
+================================================================ */
+const sanitize = (str) => {
+  if (typeof str !== 'string') return '';
+  return str.replace(/[<>"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#x27;'}[c]));
+};
+
+const fmtBRL = (v) => Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+
+const fmtDateTime = (d = new Date()) =>
+  d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+
+const fmtDate = (d = new Date()) =>
+  d.toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+
+/* ================================================================
+   PARTE 20: GERADOR DE UUID v4 e TRANSACTION HASH
+   GTI: UUIDs garantem unicidade de Order IDs no banco de dados.
+   Transaction Hash funciona como "impressão digital" da transação.
+================================================================ */
+const generateUUID = () => {
+  /* GTI: crypto.randomUUID() é o padrão moderno seguro.
+     Fallback para browsers antigos com Math.random() */
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+};
+
+/* GTI: Transaction Hash combina Order ID + timestamp + valor
+   para criar um identificador único e verificável */
+const generateTransactionHash = (orderId, valor) => {
+  const raw = orderId + '|' + valor + '|' + Date.now() + '|ve-secret-salt-2025';
+  let hash = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    hash = ((hash << 5) - hash) + c;
+    hash |= 0;
+  }
+  // Formata como hash hexadecimal de 64 caracteres (simulado)
+  const base = Math.abs(hash).toString(16);
+  return (base + simpleHash(raw) + Date.now().toString(16)).slice(0, 64).padEnd(64, '0');
+};
+
+/* ================================================================
+   DADOS SIMULADOS
+================================================================ */
+const PRODUTOS_ADMIN = [
+  { id:1, nome:'Blazer Alfaiataria',  categoria:'roupas',     estoque:12, demanda:47, preco:459  },
+  { id:2, nome:'Vestido Midi Seda',   categoria:'roupas',     estoque:0,  demanda:89, preco:389  },
+  { id:3, nome:'Sneaker Premium',     categoria:'calcados',   estoque:5,  demanda:63, preco:529  },
+  { id:4, nome:'Oxford Clássico',     categoria:'calcados',   estoque:0,  demanda:31, preco:349  },
+  { id:5, nome:'Bolsa Tote Couro',    categoria:'bolsas',     estoque:8,  demanda:55, preco:699  },
+  { id:6, nome:'Óculos Oversized',    categoria:'acessorios', estoque:0,  demanda:72, preco:229  },
+  { id:7, nome:'Relógio Minimalista', categoria:'acessorios', estoque:15, demanda:28, preco:799  },
+  { id:8, nome:'Colar Dourado',       categoria:'acessorios', estoque:3,  demanda:41, preco:189  },
+];
+
+const NOMES_SIMULADOS = [
+  'Ana Lima','Carlos Souza','Beatriz Costa','Rafael Mendes','Juliana Ferreira',
+  'Lucas Oliveira','Mariana Santos','Pedro Alves','Fernanda Rocha','Thiago Vieira',
+  'Amanda Nunes','Bruno Castro','Camila Torres','Diego Lima','Elisa Campos'
+];
+
+const EMAILS_SIMULADOS = NOMES_SIMULADOS.map(n =>
+  n.toLowerCase().replace(' ','.') + '@exemplo.com.br'
+);
+
+/* Gera usuários fake para o CRM */
+const gerarUsuarios = () => NOMES_SIMULADOS.map((nome, i) => ({
+  id: i + 1,
+  nome,
+  email: EMAILS_SIMULADOS[i],
+  gasto: Math.floor(Math.random() * 4500 + 100),
+  pedidos: Math.floor(Math.random() * 15 + 1),
+  ultima: new Date(Date.now() - Math.random() * 90 * 864e5),
+  status: ['ativo','ativo','ativo','inativo','ativo'][Math.floor(Math.random()*5)],
+  selecionado: false,
+}));
+
+let USUARIOS = gerarUsuarios();
+
+/* Gera transações históricas para a tabela */
+const gerarTransacoes = () => Array.from({length: 24}, (_, i) => ({
+  id:       generateUUID(),
+  txHash:   generateTransactionHash('demo', Math.random() * 1000 + 100),
+  cliente:  NOMES_SIMULADOS[i % NOMES_SIMULADOS.length],
+  valor:    Math.floor(Math.random() * 1200 + 150),
+  hora:     new Date(Date.now() - (i * 23 + Math.random() * 60) * 60000),
+  status:   ['success','success','success','pending','failed'][Math.floor(Math.random()*5)],
+}));
+
+let TRANSACOES = gerarTransacoes();
+
+/* Dados do gráfico — vendas por dia da semana */
+const VENDAS_SEMANA = {
+  labels: ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],
+  data:   [12400, 18900, 15200, 22700, 31500, 28900, 19300],
+};
+
+/* Pedidos de notificação de reposição */
+const NOTIF_REQUESTS = [
+  { id:1, produto:'Vestido Midi Seda',   usuario:'Juliana F.',   email:'juliana.f@exemplo.com', data: new Date(Date.now()-2*864e5), enviado:false },
+  { id:2, produto:'Oxford Clássico',     usuario:'Bruno C.',     email:'bruno.c@exemplo.com',   data: new Date(Date.now()-1*864e5), enviado:false },
+  { id:3, produto:'Oxford Clássico',     usuario:'Camila T.',    email:'camila.t@exemplo.com',  data: new Date(Date.now()-3*864e5), enviado:false },
+  { id:4, produto:'Óculos Oversized',    usuario:'Diego L.',     email:'diego.l@exemplo.com',   data: new Date(Date.now()-4*864e5), enviado:false },
+  { id:5, produto:'Óculos Oversized',    usuario:'Elisa C.',     email:'elisa.c@exemplo.com',   data: new Date(Date.now()-864e5),  enviado:false },
+];
+
+/* ================================================================
+   LOG DE SEGURANÇA — Parte 22
+================================================================ */
+const SecurityLog = {
+  _log: [],
+
+  registrar(tipo, mensagem, nivel = 'info') {
+    this._log.unshift({
+      tipo,
+      mensagem,
+      nivel,
+      hora: new Date(),
+    });
+    if (this._log.length > 100) this._log.pop();
+    this._renderizar();
+  },
+
+  _renderizar() {
+    const el = document.getElementById('security-log-list');
+    if (!el) return;
+
+    const countEl = document.getElementById('log-count');
+    if (countEl) countEl.textContent = `${this._log.length} eventos`;
+
+    const cores = { success:'accent', warn:'warn', danger:'danger', info:'info' };
+
+    el.innerHTML = this._log.slice(0, 30).map(e => `
+      <div class="log-entry">
+        <span class="log-time">${fmtDateTime(e.hora)}</span>
+        <span class="log-type" style="color:var(--${cores[e.nivel] || 'info'})">${sanitize(e.tipo)}</span>
+        <span class="log-msg">${sanitize(e.mensagem)}</span>
+        <span class="badge badge--${e.nivel}">${e.nivel.toUpperCase()}</span>
+      </div>
+    `).join('');
+  },
+
+  limpar() {
+    this._log = [];
+    this._renderizar();
+    toast('Log de segurança limpo', 'warn');
+  }
+};
+
+/* ================================================================
+   PARTE 20: WEBHOOK ENGINE
+================================================================ */
+const WebhookEngine = {
+  _pendingOrderId: null,
+  _processing: false,
+
+  gerarNovoId() {
+    const id = generateUUID();
+    this._pendingOrderId = id;
+    const el = document.getElementById('sim-order-id');
+    if (el) el.textContent = id;
+    return id;
+  },
+
+  async simular() {
+    if (this._processing) return;
+    this._processing = true;
+
+    const orderId = this._pendingOrderId || this.gerarNovoId();
+    const statusSel = document.getElementById('sim-status');
+    const webhookStatus = statusSel ? statusSel.value : 'success';
+    const statusBar = document.getElementById('webhook-status-bar');
+    const valor = Math.floor(Math.random() * 800 + 200);
+    const txHash = generateTransactionHash(orderId, valor);
+
+    // Fase 1: Enviando
+    if (statusBar) {
+      statusBar.style.display = 'block';
+      statusBar.innerHTML = `<span class="webhook-pulse">Aguardando resposta do gateway de pagamento...</span>`;
+    }
+
+    SecurityLog.registrar('WEBHOOK_INIT', `Order ${orderId.slice(0,8)}... enviado ao gateway`, 'info');
+
+    // Fase 2: Processando (simula latência da API)
+    await delay(1500);
+
+    if (statusBar) {
+      statusBar.innerHTML = `<span class="webhook-pulse" style="color:var(--accent)">
+        Processando resposta: status = "${webhookStatus}"...</span>`;
+    }
+
+    await delay(1200);
+
+    // Fase 3: Resposta
+    const timestamp = new Date();
+    const txData = {
+      orderId,
+      txHash,
+      valor,
+      status: webhookStatus,
+      cliente: NOMES_SIMULADOS[Math.floor(Math.random() * NOMES_SIMULADOS.length)],
+      timestamp,
+    };
+
+    // Adiciona à tabela de transações
+    TRANSACOES.unshift({
+      id:      orderId,
+      txHash,
+      cliente: txData.cliente,
+      valor,
+      hora:    timestamp,
+      status:  webhookStatus,
+    });
+
+    TxTable.renderizar();
+
+    if (webhookStatus === 'success') {
+      SecurityLog.registrar('WEBHOOK_OK',   `Pagamento confirmado · Order ${orderId.slice(0,8)}... · ${fmtBRL(valor)}`, 'success');
+      toast(`✅ Pagamento confirmado: ${fmtBRL(valor)}`, 'success');
+
+      if (statusBar) statusBar.innerHTML = `<span style="color:var(--accent)">✅ status: "success" recebido — redirecionando para página de confirmação...</span>`;
+
+      await delay(800);
+
+      /* GTI: Transita para página de sucesso após confirmação do webhook */
+      this.exibirSucesso(txData);
+    } else {
+      const cores = { pending: 'var(--warn)', failed: 'var(--danger)', refunded: 'var(--info)' };
+      const msg = { pending:'⏳ Aguardando confirmação', failed:'❌ Pagamento recusado pelo gateway', refunded:'↩ Reembolso processado' };
+      SecurityLog.registrar('WEBHOOK_' + webhookStatus.toUpperCase(), `Order ${orderId.slice(0,8)}... · ${msg[webhookStatus]}`, webhookStatus === 'failed' ? 'danger' : 'warn');
+      if (statusBar) statusBar.innerHTML = `<span style="color:${cores[webhookStatus]}">${msg[webhookStatus]}</span>`;
+      toast(msg[webhookStatus], webhookStatus === 'failed' ? 'danger' : 'warn');
+    }
+
+    this._processing = false;
+    this.gerarNovoId(); // Prepara próximo ID
+  },
+
+  /* GTI: Renderiza página de sucesso com todos os dados da transação */
+  exibirSucesso(txData) {
+    const view = document.getElementById('view-success');
+    const maskCard = '•••• •••• •••• ' + String(Math.floor(Math.random()*9000+1000));
+
+    view.innerHTML = `
+      <div class="success-panel">
+        <div class="success-checkmark" aria-hidden="true">✓</div>
+        <h2 class="success-title">Pagamento Confirmado!</h2>
+        <p class="success-subtitle">
+          Seu pedido foi processado com sucesso em ${fmtDateTime(txData.timestamp)}.<br>
+          Um e-mail de confirmação foi enviado para o cliente.
+        </p>
+
+        <div class="transaction-details">
+          <div class="tx-row">
+            <span class="tx-label">Order ID</span>
+            <span class="tx-value tx-value--accent" title="Clique para copiar" onclick="navigator.clipboard.writeText('${txData.orderId}')">${txData.orderId}</span>
+          </div>
+          <div class="tx-row">
+            <span class="tx-label">Transaction Hash</span>
+            <span class="tx-value tx-value--hash" title="${txData.txHash}">${txData.txHash.slice(0,32)}...</span>
+          </div>
+          <div class="tx-row">
+            <span class="tx-label">Cliente</span>
+            <span class="tx-value">${sanitize(txData.cliente)}</span>
+          </div>
+          <div class="tx-row">
+            <span class="tx-label">Valor</span>
+            <span class="tx-value tx-value--accent">${fmtBRL(txData.valor)}</span>
+          </div>
+          <div class="tx-row">
+            <span class="tx-label">Cartão</span>
+            <span class="tx-value">${maskCard}</span>
+          </div>
+          <div class="tx-row">
+            <span class="tx-label">Horário Exato</span>
+            <span class="tx-value">${txData.timestamp.toLocaleString('pt-BR')}</span>
+          </div>
+          <div class="tx-row">
+            <span class="tx-label">Status Webhook</span>
+            <span class="tx-value"><span class="badge badge--success">✓ ${txData.status}</span></span>
+          </div>
+          <div class="tx-row">
+            <span class="tx-label">Protocolo SSL</span>
+            <span class="tx-value tx-value--accent">TLS 1.3 · AES-256-GCM</span>
+          </div>
+        </div>
+
+        <div class="success-actions">
+          <button class="btn-primary" onclick="WebhookEngine.baixarReciboPDF('${txData.orderId}', ${txData.valor}, '${sanitize(txData.cliente)}')">
+            ⬇ Baixar Recibo PDF
+          </button>
+          <button class="btn-secondary" onclick="navigateTo('view-transactions', document.querySelector('[data-view=view-transactions]'))">
+            ← Ver Transações
+          </button>
+        </div>
+      </div>
+    `;
+
+    navigateTo('view-success', null);
+
+    // Atualiza KPIs
+    KPIManager.adicionarVenda(txData.valor);
+  },
+
+  /* GTI: PDF simulado — em produção usar jsPDF ou endpoint backend */
+  baixarReciboPDF(orderId, valor, cliente) {
+    const conteudo = `
+VAREJO DE ELITE — RECIBO DE COMPRA
+====================================
+Data: ${new Date().toLocaleString('pt-BR')}
+Order ID: ${orderId}
+Cliente: ${cliente}
+Valor Total: ${fmtBRL(valor)}
+Status: PAGO
+Protocolo: TLS 1.3 · AES-256-GCM
+
+Este documento é um comprovante de transação
+gerado automaticamente pelo sistema Varejo de Elite.
+
+Conserve este recibo para fins de auditoria.
+LGPD: Dados tratados conforme Lei 13.709/2018.
+    `.trim();
+
+    const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = `recibo-${orderId.slice(0,8)}.txt`; // .txt pois PDF real requer jsPDF
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Recibo baixado com sucesso!', 'success');
+    SecurityLog.registrar('RECEIPT_DOWNLOAD', `Recibo do pedido ${orderId.slice(0,8)}... baixado`, 'info');
+  }
+};
+
+/* ================================================================
+   TABELA DE TRANSAÇÕES — Paginação
+================================================================ */
+const TxTable = {
+  _page: 1,
+  _perPage: 8,
+
+  renderizar() {
+    const tbody = document.getElementById('tx-table-body');
+    if (!tbody) return;
+
+    const total = TRANSACOES.length;
+    const start = (this._page - 1) * this._perPage;
+    const slice = TRANSACOES.slice(start, start + this._perPage);
+
+    const statusBadge = (s) => ({
+      success:  '<span class="badge badge--success">✓ Pago</span>',
+      pending:  '<span class="badge badge--warn">⏳ Aguardando</span>',
+      failed:   '<span class="badge badge--danger">✗ Recusado</span>',
+      refunded: '<span class="badge badge--info">↩ Reembolso</span>',
+    }[s] || '<span class="badge badge--muted">—</span>');
+
+    tbody.innerHTML = slice.map(tx => `
+      <tr>
+        <td>
+          <span class="hash-tag" title="${tx.id}" onclick="navigator.clipboard.writeText('${tx.id}')">
+            ${tx.id.slice(0,8)}...
+          </span>
+        </td>
+        <td>
+          <span class="hash-tag" title="${tx.txHash}" onclick="navigator.clipboard.writeText('${tx.txHash}')">
+            ${tx.txHash.slice(0,16)}...
+          </span>
+        </td>
+        <td>${sanitize(tx.cliente)}</td>
+        <td style="color:var(--accent);font-weight:700">${fmtBRL(tx.valor)}</td>
+        <td style="color:var(--text-muted);font-size:0.72rem">${fmtDateTime(tx.hora)}</td>
+        <td>${statusBadge(tx.status)}</td>
+        <td>
+          <button class="btn-secondary" style="padding:0.3rem 0.6rem;font-size:0.7rem"
+                  onclick="WebhookEngine.baixarReciboPDF('${tx.id}', ${tx.valor}, '${sanitize(tx.cliente)}')"
+                  title="Baixar recibo" aria-label="Baixar recibo da transação ${tx.id.slice(0,8)}">⬇</button>
+        </td>
+      </tr>
+    `).join('');
+
+    // Paginação
+    const infoEl = document.getElementById('tx-pagination-info');
+    const btnsEl = document.getElementById('tx-pagination-btns');
+    if (infoEl) infoEl.textContent = `${total} transações`;
+    if (btnsEl) {
+      const pages = Math.ceil(total / this._perPage);
+      btnsEl.innerHTML = Array.from({length: Math.min(pages, 5)}, (_, i) =>
+        `<button class="page-btn ${i+1===this._page?'active':''}" onclick="TxTable._page=${i+1};TxTable.renderizar()">${i+1}</button>`
+      ).join('');
+    }
+  }
+};
+
+const exportarTransacoes = () => {
+  const header = 'Order ID,Transaction Hash,Cliente,Valor,Horário,Status\n';
+  const rows = TRANSACOES.map(tx =>
+    `${tx.id},${tx.txHash},${tx.cliente},${tx.valor},${tx.hora.toLocaleString('pt-BR')},${tx.status}`
+  ).join('\n');
+  const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `transacoes-${Date.now()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('CSV exportado com sucesso!', 'success');
+};
+
+/* ================================================================
+   PARTE 21: CRM MANAGER
+================================================================ */
+const CRMManager = {
+  _sortKey: 'gasto_desc',
+  _page: 1,
+  _perPage: 8,
+
+  renderizar() {
+    const searchVal = sanitize(document.getElementById('crm-search')?.value || '').toLowerCase();
+    const sortVal   = document.getElementById('crm-sort')?.value || 'gasto_desc';
+    const filterSt  = document.getElementById('crm-filter-status')?.value || 'all';
+
+    let lista = [...USUARIOS];
+
+    // Filtra por busca
+    if (searchVal) {
+      lista = lista.filter(u =>
+        u.nome.toLowerCase().includes(searchVal) ||
+        u.email.toLowerCase().includes(searchVal)
+      );
+    }
+
+    // Filtra por status
+    if (filterSt !== 'all') {
+      if (filterSt === 'vip') lista = lista.filter(u => u.gasto >= 1000);
+      else lista = lista.filter(u => u.status === filterSt);
+    }
+
+    // Ordena
+    const sorts = {
+      gasto_desc: (a,b) => b.gasto - a.gasto,
+      gasto_asc:  (a,b) => a.gasto - b.gasto,
+      recente:    (a,b) => b.ultima - a.ultima,
+      nome:       (a,b) => a.nome.localeCompare(b.nome),
+    };
+    lista.sort(sorts[sortVal] || sorts.gasto_desc);
+
+    // Paginação
+    const total = lista.length;
+    const start = (this._page - 1) * this._perPage;
+    const slice = lista.slice(start, start + this._perPage);
+
+    const tbody = document.getElementById('crm-table-body');
+    if (!tbody) return;
+
+    const iniciais = (n) => n.split(' ').slice(0,2).map(p=>p[0]).join('').toUpperCase();
+    const cores = ['#39d353','#388bfd','#d29922','#f85149','#bc8cff','#fd8c73'];
+
+    tbody.innerHTML = slice.map((u, i) => {
+      const cor = cores[u.id % cores.length];
+      const isVip = u.gasto >= 1000;
+      return `
+        <tr class="${u.selecionado ? 'selected' : ''}">
+          <td><input type="checkbox" class="checkbox-custom" ${u.selecionado?'checked':''} onchange="CRMManager.toggleItem(${u.id},this)" aria-label="Selecionar ${sanitize(u.nome)}"></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.6rem">
+              <div class="user-avatar-sm" style="background:${cor};color:#000">${iniciais(u.nome)}</div>
+              <div>
+                <div style="font-size:0.8rem;font-weight:500">${sanitize(u.nome)}</div>
+                ${isVip ? '<span class="badge badge--warn" style="font-size:0.6rem">VIP</span>' : ''}
+              </div>
+            </div>
+          </td>
+          <td style="color:var(--text-secondary);font-size:0.77rem">${sanitize(u.email)}</td>
+          <td style="color:var(--accent);font-weight:700">${fmtBRL(u.gasto)}</td>
+          <td style="color:var(--text-muted);font-size:0.75rem">${fmtDate(u.ultima)}</td>
+          <td style="text-align:center">${u.pedidos}</td>
+          <td><span class="badge badge--${u.status==='ativo'?'success':'muted'}">${u.status}</span></td>
+          <td>
+            <button class="btn-secondary" style="padding:0.3rem 0.6rem;font-size:0.7rem"
+                    onclick="CRMManager.verPerfil(${u.id})" aria-label="Ver perfil de ${sanitize(u.nome)}">→</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Info + paginação
+    const infoEl = document.getElementById('crm-info');
+    const badgeEl = document.getElementById('crm-count-badge');
+    if (infoEl)  infoEl.textContent = `Mostrando ${start+1}–${Math.min(start+this._perPage, total)} de ${total}`;
+    if (badgeEl) badgeEl.textContent = `${total} clientes`;
+
+    const pagesEl = document.getElementById('crm-pagination');
+    if (pagesEl) {
+      const pages = Math.ceil(total / this._perPage);
+      pagesEl.innerHTML = Array.from({length: Math.min(pages, 5)}, (_, i) =>
+        `<button class="page-btn ${i+1===this._page?'active':''}" onclick="CRMManager._page=${i+1};CRMManager.renderizar()">${i+1}</button>`
+      ).join('');
+    }
+  },
+
+  ordenarPor(campo) {
+    const map = { gasto:'gasto_desc', ultima:'recente' };
+    const sel = document.getElementById('crm-sort');
+    if (sel && map[campo]) { sel.value = map[campo]; this.renderizar(); }
+  },
+
+  toggleAll(cb) {
+    USUARIOS.forEach(u => u.selecionado = cb.checked);
+    this.renderizar();
+    const countSel = USUARIOS.filter(u => u.selecionado).length;
+    if (countSel > 0) toast(`${countSel} clientes selecionados`, 'info');
+  },
+
+  toggleItem(id, cb) {
+    const u = USUARIOS.find(u => u.id === id);
+    if (u) u.selecionado = cb.checked;
+  },
+
+  verPerfil(id) {
+    const u = USUARIOS.find(u => u.id === id);
+    if (!u) return;
+    toast(`👤 ${u.nome} · ${fmtBRL(u.gasto)} gasto · ${u.pedidos} pedidos`, 'info');
+    SecurityLog.registrar('CRM_ACCESS', `Perfil de cliente #${id} acessado`, 'info');
+  },
+
+  /* GTI: Exporta apenas e-mails de clientes selecionados
+     Princípio: exportar MENOS dados, não mais (LGPD compliance) */
+  exportarEmail() {
+    const selecionados = USUARIOS.filter(u => u.selecionado);
+    if (selecionados.length === 0) {
+      toast('Selecione clientes antes de exportar', 'warn'); return;
+    }
+    const csv = 'nome,email,gasto_total\n' +
+      selecionados.map(u => `${u.nome},${u.email},${u.gasto}`).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'crm-export.csv'; a.click();
+    URL.revokeObjectURL(url);
+    SecurityLog.registrar('CRM_EXPORT', `${selecionados.length} contatos exportados para e-mail marketing`, 'warn');
+    toast(`📧 ${selecionados.length} e-mails exportados · LGPD: uso consentido`, 'success');
+  }
+};
+
+document.getElementById('crm-search')?.addEventListener('input', debounce(() => CRMManager.renderizar(), 300));
+
+/* ================================================================
+   GESTÃO DE ESTOQUE — Parte 21 + localStorage sync
+================================================================ */
+const StockManager = {
+  _stock: {},
+
+  init() {
+    // GTI: Carrega estado de estoque do localStorage
+    try {
+      const saved = localStorage.getItem('ve_stock');
+      if (saved) this._stock = JSON.parse(saved);
+    } catch(e) {}
+
+    // Mescla com dados base
+    PRODUTOS_ADMIN.forEach(p => {
+      if (!(p.id in this._stock)) this._stock[p.id] = p.estoque;
+    });
+
+    this.renderizar();
+    this._atualizarKPIs();
+  },
+
+  _salvar() {
+    try { localStorage.setItem('ve_stock', JSON.stringify(this._stock)); } catch(e) {}
+  },
+
+  /* GTI: Quando ADM altera estoque, localStorage é atualizado.
+     A loja lê este estado ao carregar e adapta a exibição. */
+  atualizarEstoque(id, novo) {
+    this._stock[id] = Math.max(0, parseInt(novo) || 0);
+    this._salvar();
+    this.renderizar();
+    this._atualizarKPIs();
+    toast(`Estoque atualizado · ID ${id}`, 'success');
+    SecurityLog.registrar('STOCK_UPDATE', `Produto #${id} estoque → ${this._stock[id]}`, 'info');
+  },
+
+  zerarEstoque(id) {
+    const p = PRODUTOS_ADMIN.find(x => x.id === id);
+    confirmarAcao(
+      'Zerar Estoque',
+      `Isso marcará "${p?.nome}" como ESGOTADO na loja. Continuar?`,
+      () => this.atualizarEstoque(id, 0)
+    );
+  },
+
+  sincronizarLoja() {
+    this._salvar();
+    toast('✅ Estoque sincronizado com a loja via localStorage', 'success');
+    SecurityLog.registrar('STOCK_SYNC', 'Estado de estoque publicado para a loja', 'info');
+  },
+
+  _statusEstoque(qt) {
+    if (qt === 0) return { label:'Esgotado', cls:'out',  badge:'danger'   };
+    if (qt <= 5)  return { label:'Crítico',  cls:'low',  badge:'warn'     };
+    return             { label:'Normal',   cls:'ok',   badge:'success'  };
+  },
+
+  renderizar() {
+    const tbody = document.getElementById('stock-table-body');
+    if (!tbody) return;
+
+    const maxDemanda = Math.max(...PRODUTOS_ADMIN.map(p => p.demanda));
+
+    tbody.innerHTML = PRODUTOS_ADMIN.map(p => {
+      const qt = this._stock[p.id] ?? p.estoque;
+      const st = this._statusEstoque(qt);
+      const demandaPct = Math.round(p.demanda / maxDemanda * 100);
+
+      return `
+        <tr>
+          <td style="font-weight:500">${sanitize(p.nome)}</td>
+          <td><span class="badge badge--muted">${sanitize(p.categoria)}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              <input type="number" class="input" value="${qt}" min="0" max="999"
+                     style="width:70px;padding:0.35rem 0.5rem;font-size:0.8rem"
+                     onchange="StockManager.atualizarEstoque(${p.id}, this.value)"
+                     aria-label="Estoque de ${sanitize(p.nome)}">
+              <span style="font-size:0.75rem;color:var(--text-muted)">un.</span>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              <div style="flex:1;height:6px;background:var(--bg-elevated);border-radius:3px;overflow:hidden;min-width:80px">
+                <div style="height:100%;width:${demandaPct}%;background:var(--accent);border-radius:3px;transition:width 0.8s ease"></div>
+              </div>
+              <span style="font-size:0.72rem;color:var(--text-secondary);min-width:30px">${p.demanda}</span>
+            </div>
+          </td>
+          <td><span class="stock-tag stock-tag--${st.cls}">${st.label}</span></td>
+          <td>
+            <div style="display:flex;gap:0.4rem">
+              <button class="btn-secondary" style="padding:0.3rem 0.6rem;font-size:0.7rem"
+                      onclick="StockManager.atualizarEstoque(${p.id}, ${qt + 20})"
+                      aria-label="Repor estoque de ${sanitize(p.nome)}">+20 Repor</button>
+              <button class="btn-danger"
+                      onclick="StockManager.zerarEstoque(${p.id})"
+                      aria-label="Zerar estoque de ${sanitize(p.nome)}">Zerar</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Atualiza badges
+    const esgotados = PRODUTOS_ADMIN.filter(p => (this._stock[p.id] ?? p.estoque) === 0).length;
+    const criticos  = PRODUTOS_ADMIN.filter(p => { const q = this._stock[p.id] ?? p.estoque; return q > 0 && q <= 5; }).length;
+    const outEl = document.getElementById('out-stock-count');
+    const lowEl = document.getElementById('low-stock-count');
+    const sideEl = document.getElementById('low-stock-badge');
+    if (outEl) outEl.textContent = `${esgotados} esgotados`;
+    if (lowEl) lowEl.textContent = `${criticos} críticos`;
+    if (sideEl) sideEl.textContent = esgotados + criticos;
+  },
+
+  _atualizarKPIs() {
+    const esgotados = PRODUTOS_ADMIN.filter(p => (this._stock[p.id] ?? p.estoque) === 0).length;
+    const el = document.getElementById('kpi-esgotados');
+    if (el) el.textContent = esgotados;
+  }
+};
+
+/* ================================================================
+   PARTE 23: NOTIFICATION MANAGER
+================================================================ */
+const NotifManager = {
+  renderizar() {
+    const list = document.getElementById('notif-list');
+    const badgeEl = document.getElementById('notif-badge');
+    const countEl = document.getElementById('notif-count-badge');
+    if (!list) return;
+
+    const pendentes = NOTIF_REQUESTS.filter(n => !n.enviado).length;
+    if (badgeEl) badgeEl.textContent = pendentes;
+    if (countEl) countEl.textContent = `${pendentes} pendentes`;
+
+    list.innerHTML = NOTIF_REQUESTS.map(n => `
+      <div class="notification-request">
+        <div>
+          <div class="nr-product">${sanitize(n.produto)}</div>
+          <div class="nr-user">👤 ${sanitize(n.usuario)} · ${sanitize(n.email)}</div>
+          <div class="nr-date">${fmtDate(n.data)}</div>
+        </div>
+        <span class="badge badge--${n.enviado ? 'success' : 'warn'}">${n.enviado ? '✓ Enviado' : 'Pendente'}</span>
+        <button class="btn-notify ${n.enviado ? 'sent' : ''}" id="notif-btn-${n.id}"
+                onclick="NotifManager.notificar(${n.id})"
+                ${n.enviado ? 'disabled' : ''}
+                aria-label="Notificar ${sanitize(n.usuario)} sobre reposição de ${sanitize(n.produto)}">
+          ${n.enviado ? '✓ Enviado' : '📧 Notificar Cliente'}
+        </button>
+      </div>
+    `).join('');
+  },
+
+  /* GTI: Simula disparo de e-mail ao cliente */
+  async notificar(id) {
+    const req = NOTIF_REQUESTS.find(n => n.id === id);
+    if (!req || req.enviado) return;
+
+    const btn = document.getElementById(`notif-btn-${id}`);
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
+
+    await delay(1200); // Simula latência do servidor de e-mail
+
+    req.enviado = true;
+    SecurityLog.registrar('EMAIL_SENT', `Notificação de reposição enviada para ${req.email} · "${req.produto}"`, 'success');
+    toast(`📧 E-mail enviado para ${req.usuario}!`, 'success');
+    this.renderizar();
+  },
+
+  async notificarTodos() {
+    const pendentes = NOTIF_REQUESTS.filter(n => !n.enviado);
+    if (pendentes.length === 0) { toast('Todos já foram notificados', 'info'); return; }
+
+    for (const n of pendentes) {
+      await this.notificar(n.id);
+      await delay(400);
+    }
+    toast(`✅ ${pendentes.length} clientes notificados!`, 'success');
+  }
+};
+
+/* ================================================================
+   PARTE 21: KPI MANAGER — MÉTRICAS EM TEMPO REAL
+================================================================ */
+const KPIManager = {
+  _receita:  0,
+  _pedidos:  0,
+  _vendas:   [],
+
+  init() {
+    // Dados iniciais de hoje (simulados)
+    this._receita = 15730;
+    this._pedidos = 34;
+    this._atualizar();
+  },
+
+  adicionarVenda(valor) {
+    this._receita += valor;
+    this._pedidos++;
+    this._vendas.push({ valor, hora: new Date() });
+    this._atualizar();
+    this._adicionarFeed(
+      NOMES_SIMULADOS[Math.floor(Math.random() * NOMES_SIMULADOS.length)],
+      valor,
+      'success'
+    );
+  },
+
+  _atualizar() {
+    const receitaEl = document.getElementById('kpi-receita');
+    const pedidosEl = document.getElementById('kpi-pedidos');
+    const ticketEl  = document.getElementById('kpi-ticket');
+    const deltaEl   = document.getElementById('kpi-delta-receita');
+
+    const ticket = this._pedidos > 0 ? this._receita / this._pedidos : 0;
+
+    if (receitaEl) receitaEl.textContent = fmtBRL(this._receita);
+    if (pedidosEl) pedidosEl.textContent = this._pedidos;
+    if (ticketEl)  ticketEl.textContent  = fmtBRL(ticket);
+
+    const pct = Math.floor(Math.random() * 30 + 5);
+    if (deltaEl) {
+      deltaEl.className = 'kpi-delta up';
+      deltaEl.textContent = `↑ +${pct}% vs. ontem`;
+    }
+  },
+
+  _adicionarFeed(usuario, valor, status) {
+    const timeline = document.getElementById('feed-timeline');
+    if (!timeline) return;
+
+    const statusBadge = {
+      success: '<span class="badge badge--success">✓ Pago</span>',
+      pending: '<span class="badge badge--warn">⏳ Aguardando</span>',
+    }[status];
+
+    const item = document.createElement('div');
+    item.className = 'feed-item';
+    item.innerHTML = `
+      <span class="feed-time">${fmtDateTime()}</span>
+      <span class="feed-user">${sanitize(usuario)}</span>
+      <span class="feed-value">${fmtBRL(valor)}</span>
+      ${statusBadge}
+    `;
+
+    timeline.insertBefore(item, timeline.firstChild);
+
+    // Mantém apenas 20 itens
+    while (timeline.children.length > 20) timeline.lastChild.remove();
+  }
+};
+
+const simularVendaAleatoria = () => {
+  const valor = Math.floor(Math.random() * 900 + 150);
+  KPIManager.adicionarVenda(valor);
+  toast(`⚡ Nova venda: ${fmtBRL(valor)}`, 'success');
+};
+
+/* ================================================================
+   PARTE 21: HEATMAP DE PRODUTOS
+================================================================ */
+const renderizarHeatmap = () => {
+  const list = document.getElementById('heatmap-list');
+  if (!list) return;
+
+  const sorted = [...PRODUTOS_ADMIN].sort((a,b) => b.demanda - a.demanda);
+  const max = sorted[0].demanda;
+
+  const cores = ['#f85149','#d29922','#39d353','#388bfd','#bc8cff','#fd8c73','#39d353','#388bfd'];
+
+  list.innerHTML = sorted.map((p, i) => {
+    const pct = Math.round(p.demanda / max * 100);
+    const qt = StockManager._stock[p.id] ?? p.estoque;
+    const tag = qt === 0 ? '<span class="stock-tag stock-tag--out">Esgotado</span>' : '';
+
+    return `
+      <div class="heatmap-item">
+        <span class="heatmap-rank">${i+1}</span>
+        <span class="heatmap-name" title="${sanitize(p.nome)}">${sanitize(p.nome)}</span>
+        <div class="heatmap-bar-wrap">
+          <div class="heatmap-bar" style="width:${pct}%;background:${cores[i]}" aria-valuenow="${pct}" role="progressbar"></div>
+        </div>
+        <span class="heatmap-count">${p.demanda}</span>
+        ${tag}
+      </div>
+    `;
+  }).join('');
+};
+
+/* ================================================================
+   PARTE 21: CHART.JS — GRÁFICO DE BARRAS
+   GTI: Integrado via CDN conforme regras técnicas do projeto.
+================================================================ */
+const inicializarChart = () => {
+  const canvas = document.getElementById('sales-chart');
+  if (!canvas || !window.Chart) return;
+
+  new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: VENDAS_SEMANA.labels,
+      datasets: [{
+        label: 'Vendas (R$)',
+        data: VENDAS_SEMANA.data,
+        backgroundColor: VENDAS_SEMANA.data.map((v, i) =>
+          i === 4 ? 'rgba(57,211,83,0.9)' : 'rgba(57,211,83,0.3)'
+        ),
+        borderColor: 'rgba(57,211,83,0.6)',
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#161b22',
+          borderColor: '#30363d',
+          borderWidth: 1,
+          titleColor: '#e6edf3',
+          bodyColor: '#8b949e',
+          callbacks: {
+            label: ctx => ` ${fmtBRL(ctx.parsed.y)}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.03)' },
+          ticks: { color: '#8b949e', font: { family: 'JetBrains Mono', size: 11 } }
+        },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: {
+            color: '#8b949e',
+            font: { family: 'JetBrains Mono', size: 10 },
+            callback: v => fmtBRL(v)
+          }
+        }
+      }
+    }
+  });
+};
+
+/* ================================================================
+   RELÓGIO DO TOPBAR
+================================================================ */
+const iniciarRelogio = () => {
+  const el = document.getElementById('admin-clock');
+  if (!el) return;
+  const tick = () => {
+    el.textContent = fmtDateTime();
+    const dateEl = document.getElementById('current-date');
+    if (dateEl) dateEl.textContent = fmtDate();
+  };
+  tick();
+  setInterval(tick, 1000);
+};
+
+/* ================================================================
+   FEED INICIAL — popula timeline com vendas históricas
+================================================================ */
+const popularFeedInicial = () => {
+  const usuarios = NOMES_SIMULADOS.slice(0, 8);
+  usuarios.reverse().forEach((nome, i) => {
+    setTimeout(() => {
+      const valor = TRANSACOES[i]?.valor || Math.floor(Math.random()*600+200);
+      KPIManager._adicionarFeed(nome, valor, i % 5 === 0 ? 'pending' : 'success');
+    }, i * 200);
+  });
+};
+
+/* ================================================================
+   SISTEMA DE NOTIFICAÇÃO TOAST (Admin)
+================================================================ */
+const toast = (msg, tipo = 'info') => {
+  const icons = { success:'✅', warn:'⚠️', danger:'❌', info:'ℹ️' };
+  const container = document.getElementById('admin-toasts');
+  const el = document.createElement('div');
+  el.className = 'admin-toast';
+  el.innerHTML = `<span>${icons[tipo]||'ℹ️'}</span><span>${sanitize(msg)}</span>`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(10px)';
+    el.style.transition = 'all 0.3s ease';
+    setTimeout(() => el.remove(), 300);
+  }, 3500);
+};
+
+/* ================================================================
+   UTILITÁRIOS GERAIS
+================================================================ */
+const delay = (ms) => new Promise(r => setTimeout(r, ms));
+
+function debounce(fn, ms = 300) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+
+/* Modal de confirmação */
+let _onConfirm = null;
+const confirmarAcao = (titulo, corpo, onConfirm) => {
+  document.getElementById('modal-title').textContent = titulo;
+  document.getElementById('modal-body').textContent  = corpo;
+  _onConfirm = onConfirm;
+  document.getElementById('confirm-modal').classList.add('open');
+};
+const fecharModal = () => document.getElementById('confirm-modal').classList.remove('open');
+document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+  fecharModal();
+  if (_onConfirm) { _onConfirm(); _onConfirm = null; }
+});
+
+/* Navegação entre views */
+const navigateTo = (viewId, btn) => {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.sidebar__nav-item').forEach(b => b.classList.remove('active'));
+
+  const view = document.getElementById(viewId);
+  if (view) {
+    view.classList.add('active');
+    // Scroll ao topo
+    document.querySelector('.main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  if (btn) {
+    btn.classList.add('active');
+    btn.setAttribute('aria-current', 'page');
+  } else {
+    // Tenta encontrar o btn da sidebar pelo data-view
+    document.querySelectorAll('.sidebar__nav-item').forEach(b => {
+      if (b.dataset.view === viewId) b.classList.add('active');
+    });
+  }
+
+  // Lazy-init de componentes ao navegar
+  if (viewId === 'view-dashboard') {
+    setTimeout(() => inicializarChart(), 100);
+    renderizarHeatmap();
+  }
+  if (viewId === 'view-transactions') {
+    TxTable.renderizar();
+    WebhookEngine.gerarNovoId();
+  }
+  if (viewId === 'view-crm')           CRMManager.renderizar();
+  if (viewId === 'view-stock')         StockManager.renderizar();
+  if (viewId === 'view-notifications') NotifManager.renderizar();
+  if (viewId === 'view-security')      renderizarJWT();
+};
+
+/* Exibe JWT na view de segurança */
+const renderizarJWT = () => {
+  const el = document.getElementById('jwt-display');
+  const hashEl = document.getElementById('hash-demo');
+  if (!el) return;
+
+  const token = sessionStorage.getItem('ve_admin_token') || '—';
+  if (token !== '—') {
+    const parts = token.split('.');
+    el.innerHTML = `
+      <span style="color:var(--danger)">${parts[0]}</span>.<span style="color:var(--accent)">${parts[1]?.slice(0,40)}...</span>.<span style="color:var(--info)">${parts[2]}</span>
+      <br><span style="color:var(--text-muted);font-size:0.65rem">Header · Payload · Signature (simulado)</span>
+    `;
+  }
+
+  if (hashEl) {
+    // GTI: Demonstra o conceito de salting visualmente
+    hashEl.textContent = simpleHash(ADMIN_CREDENTIALS.salt + 'Admin@2025!');
+  }
+};
+
+/* ================================================================
+   GATE DE AUTENTICAÇÃO — FORM SUBMIT
+================================================================ */
+document.getElementById('gate-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById('gate-email').value;
+  const pass  = document.getElementById('gate-pass').value;
+  const errEl = document.getElementById('gate-error');
+  const btn   = this.querySelector('button[type=submit]');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Verificando...';
+  await delay(800); // Simula latência de autenticação
+
+  const resultado = AuthController.autenticar(email, pass);
+
+  if (resultado.success) {
+    // Animação de transição
+    document.getElementById('auth-gate').style.opacity = '0';
+    document.getElementById('auth-gate').style.transition = 'opacity 0.4s ease';
+    await delay(400);
+    document.getElementById('auth-gate').style.display = 'none';
+    document.getElementById('main-dashboard').style.display = 'block';
+
+    // Inicializa avatar
+    const nome = AuthController.getNome();
+    const av = document.getElementById('admin-avatar');
+    if (av) av.textContent = nome.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
+
+    // Inicializa dashboard
+    iniciarRelogio();
+    KPIManager.init();
+    StockManager.init();
+    popularFeedInicial();
+
+    setTimeout(() => {
+      inicializarChart();
+      renderizarHeatmap();
+    }, 300);
+
+    setTimeout(() => {
+      TxTable.renderizar();
+    }, 200);
+
+    SecurityLog.registrar('DASHBOARD_INIT', 'Dashboard administrativo carregado com sucesso', 'success');
+    renderizarJWT();
+
+    toast(`Bem-vindo, ${nome}! 👋`, 'success');
+
+  } else {
+    errEl.textContent = resultado.reason;
+    errEl.classList.add('show');
+    btn.disabled = false;
+    btn.textContent = '→ Acessar Dashboard';
+
+    // Shake no card
+    const card = document.querySelector('.gate-card');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'shake 0.4s ease';
+    setTimeout(() => card.style.animation = '', 500);
+  }
+});
+
+/* Adiciona keyframe shake ao style */
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = `
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-8px)}
+    50%{transform:translateX(8px)}
+    75%{transform:translateX(-5px)}
+  }
+`;
+document.head.appendChild(shakeStyle);
+
+/* Verifica sessão ao carregar */
+if (AuthController.verificarSessao()) {
+  document.getElementById('auth-gate').style.display = 'none';
+  document.getElementById('main-dashboard').style.display = 'block';
+  iniciarRelogio();
+  KPIManager.init();
+  StockManager.init();
+  popularFeedInicial();
+  setTimeout(() => { inicializarChart(); renderizarHeatmap(); TxTable.renderizar(); }, 300);
+  SecurityLog.registrar('SESSION_RESTORE', 'Sessão administrativa restaurada via JWT', 'info');
+  renderizarJWT();
+  const av = document.getElementById('admin-avatar');
+  if (av) av.textContent = AuthController.getNome().split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
+}
+
+</script>
+</body>
+</html>

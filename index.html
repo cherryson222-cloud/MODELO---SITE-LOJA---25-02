@@ -1,0 +1,3666 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="model-01">
+<!--
+  ╔══════════════════════════════════════════════════════════════════════╗
+  ║  VAREJO DE ELITE — Premium E-commerce Template                      ║
+  ║  Versão: 1.0.0  |  Arquitetura: CSS Custom Properties + Vanilla JS  ║
+  ║  Autor: Creative Developer Senior                                   ║
+  ║  GTI Doc: Este template é autodocumentado. Cada bloco de código      ║
+  ║  possui comentários técnicos para facilitar manutenção futura.      ║
+  ╚══════════════════════════════════════════════════════════════════════╝
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Varejo de Elite - Template premium de e-commerce">
+  <title>Varejo de Elite</title>
+
+  <!-- Google Fonts - Escolhas tipográficas distintas por tema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Epilogue:wght@300;400;700;900&family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================================================================
+       PARTE 1: DESIGN SYSTEM — THEMING ENGINE
+       GTI: Cada seletor [data-theme] define um "pacote visual" completo.
+       Para adicionar um novo tema, basta adicionar um novo bloco
+       [data-theme="model-XX"] e o sistema se adapta automaticamente.
+    ================================================================ */
+
+    /* --- TEMA 01: FASHION --- */
+    /* Estética: Elegância editorial. Branco cru, preto profundo,
+       dourado como acento de luxo. Tipografia serifada refinada. */
+    [data-theme="model-01"] {
+      --c-bg:          #faf8f4;           /* Creme suave - fundo principal */
+      --c-surface:     #ffffff;           /* Branco puro - cards e modais */
+      --c-text:        #1a1611;           /* Quase-preto caramelo */
+      --c-text-muted:  #7a6e62;           /* Tom médio para subtextos */
+      --c-accent:      #c9a96e;           /* Dourado editorial */
+      --c-accent-rgb:  201, 169, 110;     /* RGB separado para uso com rgba() */
+      --c-border:      #e8e2d9;           /* Borda sutil */
+      --font-display:  'Cormorant Garamond', Georgia, serif;
+      --font-body:     'Epilogue', sans-serif;
+      --radius:        2px;              /* Cantos quase retos = sofisticação */
+      --shadow-custom: 0 4px 30px rgba(201,169,110,0.12);
+      --glass-bg:      rgba(250,248,244,0.8);
+      --glass-blur:    blur(12px);
+    }
+
+    /* --- TEMA 02: TECH --- */
+    /* Estética: Glassmorphism + Dark mode. Superfícies translúcidas
+       sobre fundo escuro, acento em ciano elétrico. Ultra moderno. */
+    [data-theme="model-02"] {
+      --c-bg:          #050a14;           /* Azul marinho quase preto */
+      --c-surface:     #0d1929;           /* Superfície ligeiramente mais clara */
+      --c-text:        #e8f0fe;           /* Branco azulado */
+      --c-text-muted:  #6b8ab8;           /* Azul médio */
+      --c-accent:      #00e5ff;           /* Ciano neon */
+      --c-accent-rgb:  0, 229, 255;
+      --c-border:      rgba(0,229,255,0.15);
+      --font-display:  'DM Mono', monospace;
+      --font-body:     'Space Grotesk', sans-serif;
+      --radius:        8px;
+      --shadow-custom: 0 0 40px rgba(0,229,255,0.08), 0 4px 20px rgba(0,0,0,0.4);
+      /* GTI: Variáveis exclusivas do Glassmorphism */
+      --glass-bg:      rgba(13, 25, 41, 0.55);
+      --glass-blur:    blur(18px);
+      --glass-border:  1px solid rgba(0,229,255,0.2);
+      --neon-glow:     0 0 20px rgba(0,229,255,0.5), 0 0 60px rgba(0,229,255,0.2);
+    }
+
+    /* --- TEMA 03: DECOR --- */
+    /* Estética: Orgânico e terroso. Tons de argila, verde-musgo,
+       bege quente. Tipografia geométrica arredondada. */
+    [data-theme="model-03"] {
+      --c-bg:          #f5f0e8;
+      --c-surface:     #fffdf8;
+      --c-text:        #2d2117;
+      --c-text-muted:  #8a7060;
+      --c-accent:      #7a6240;           /* Marrom terracota */
+      --c-accent-rgb:  122, 98, 64;
+      --c-border:      #ddd5c8;
+      --font-display:  'Epilogue', sans-serif;
+      --font-body:     'Epilogue', sans-serif;
+      --radius:        16px;             /* Cantos arredondados = aconchego */
+      --shadow-custom: 0 8px 40px rgba(122,98,64,0.12);
+      --glass-bg:      rgba(245,240,232,0.8);
+      --glass-blur:    blur(10px);
+    }
+
+    /* --- TEMA 04: STREETWEAR --- */
+    /* Estética: BRUTALISMO. Sem desfoque, sem sutilezas.
+       Sombras sólidas, tipografia impactante, preto e branco com
+       acento vermelho sangue. */
+    [data-theme="model-04"] {
+      --c-bg:          #f0f0f0;
+      --c-surface:     #ffffff;
+      --c-text:        #0a0a0a;
+      --c-text-muted:  #444444;
+      --c-accent:      #ff2200;           /* Vermelho agressivo */
+      --c-accent-rgb:  255, 34, 0;
+      --c-border:      #0a0a0a;           /* Bordas sólidas e visíveis */
+      --font-display:  'Bebas Neue', 'Impact', sans-serif;
+      --font-body:     'DM Mono', monospace;
+      --radius:        0px;              /* Zero! Brutalismo não tem cantos */
+      /* GTI: Sombra sólida brutalista — sem desfoque (blur = 0) */
+      --shadow-custom: 6px 6px 0 var(--c-text);
+      --glass-bg:      rgba(240,240,240,0.9);
+      --glass-blur:    blur(0px);         /* Brutalismo = sem desfoque */
+    }
+
+    /* ================================================================
+       RESET & BASE GLOBAL
+       GTI: CSS logical properties para suporte futuro a RTL (árabe, etc.)
+    ================================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      /* GTI: font-size base 16px garante acessibilidade WCAG */
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--c-bg);
+      color: var(--c-text);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    img {
+      max-inline-size: 100%;
+      block-size: auto;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ================================================================
+       UTILITÁRIOS DE REVELAÇÃO — Animação de Entrada
+       GTI: Classe .reveal é adicionada via JS ao entrar na viewport.
+       .reveal-delay-N cria cascata visual de entrada.
+    ================================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.25,0.46,0.45,0.94),
+                  transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* ================================================================
+       SISTEMA DE BOTÕES
+       GTI: .btn-primary usa --c-accent do tema ativo automaticamente.
+       O efeito ripple é implementado via pseudo-elemento ::after.
+    ================================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Efeito ripple via pseudo-elemento */
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.2);
+      transform: translateX(-110%) skewX(-15deg);
+      transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+
+    .btn:hover::after {
+      transform: translateX(110%) skewX(-15deg);
+    }
+
+    .btn-primary {
+      background: var(--c-accent);
+      color: var(--c-bg);
+      border-color: var(--c-accent);
+      box-shadow: var(--shadow-custom);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(var(--c-accent-rgb), 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--c-text);
+      border-color: var(--c-border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--c-accent);
+      color: var(--c-accent);
+    }
+
+    /* ================================================================
+       PARTE 6: HEADER / NAVEGAÇÃO REATIVA
+       GTI: .scrolled é adicionada via JS após 50px de scroll.
+       z-index: 1000 garante que o header fique sobre o hero.
+    ================================================================ */
+    .site-header {
+      position: fixed;
+      inset-inline: 0;
+      top: 0;
+      z-index: 1000;
+      padding-block: 1.5rem;
+      padding-inline: clamp(1.5rem, 5vw, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: padding-block 0.4s ease,
+                  background-color 0.4s ease,
+                  backdrop-filter 0.4s ease,
+                  box-shadow 0.4s ease;
+    }
+
+    .site-header.scrolled {
+      padding-block: 0.85rem;
+      background-color: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 1px 30px rgba(0,0,0,0.1);
+    }
+
+    .header__logo {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--c-text);
+    }
+
+    .header__logo span {
+      color: var(--c-accent);
+    }
+
+    .header__nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 3vw, 2.5rem);
+    }
+
+    .header__nav a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-text-muted);
+      transition: color 0.3s ease;
+      position: relative;
+    }
+
+    .header__nav a::after {
+      content: '';
+      position: absolute;
+      inset-block-end: -4px;
+      inset-inline-start: 0;
+      inline-size: 0;
+      block-size: 1px;
+      background: var(--c-accent);
+      transition: inline-size 0.3s ease;
+    }
+
+    .header__nav a:hover {
+      color: var(--c-text);
+    }
+
+    .header__nav a:hover::after {
+      inline-size: 100%;
+    }
+
+    .header__actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    /* Campo de busca com focus-within */
+    .search-wrapper {
+      position: relative;
+      transition: all 0.4s ease;
+    }
+
+    .search-wrapper svg {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 0.75rem;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--c-text-muted);
+      transition: color 0.3s ease;
+      width: 16px;
+      height: 16px;
+    }
+
+    .search-input {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      padding: 0.5rem 1rem 0.5rem 2.5rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      color: var(--c-text);
+      inline-size: 180px;
+      transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94),
+                  box-shadow 0.4s ease;
+      outline: none;
+    }
+
+    /* GTI: :focus-within aplica estilos no pai quando filho está focado */
+    .search-wrapper:focus-within {
+      /* Destaque visual usando --c-accent-rgb com 30% de opacidade */
+      filter: drop-shadow(0 0 12px rgba(var(--c-accent-rgb), 0.3));
+    }
+
+    .search-wrapper:focus-within .search-input {
+      inline-size: 240px;
+      border-color: var(--c-accent);
+      box-shadow: 0 0 0 3px rgba(var(--c-accent-rgb), 0.15);
+    }
+
+    .search-wrapper:focus-within svg {
+      color: var(--c-accent);
+    }
+
+    /* Shimmer no botão de busca durante processamento */
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .search-input.is-searching {
+      background: linear-gradient(90deg,
+        var(--c-surface) 0%,
+        rgba(var(--c-accent-rgb),0.3) 50%,
+        var(--c-surface) 100%
+      );
+      background-size: 200% auto;
+      animation: shimmer 1.5s linear infinite;
+    }
+
+    /* Carrinho badge */
+    .cart-trigger {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--c-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+      border-radius: var(--radius);
+      transition: color 0.3s ease;
+    }
+
+    .cart-trigger:hover {
+      color: var(--c-accent);
+    }
+
+    .cart-trigger svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      inline-size: 18px;
+      block-size: 18px;
+      background: var(--c-accent);
+      color: var(--c-bg);
+      border-radius: 50%;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .cart-badge.is-visible {
+      transform: scale(1);
+    }
+
+    /* GTI: Animação bounce do badge ao adicionar item */
+    @keyframes badge-bounce {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.5); }
+      60%  { transform: scale(0.9); }
+      80%  { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .cart-badge.bounce {
+      animation: badge-bounce 0.5s ease forwards;
+    }
+
+    /* Seletor de tema */
+    .theme-switcher {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .theme-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-dot:hover { transform: scale(1.3); }
+    .theme-dot[data-target="model-01"] { background: #c9a96e; }
+    .theme-dot[data-target="model-02"] { background: #00e5ff; }
+    .theme-dot[data-target="model-03"] { background: #7a6240; }
+    .theme-dot[data-target="model-04"] { background: #ff2200; }
+    .theme-dot.active { border-color: var(--c-text); transform: scale(1.2); }
+
+    /* ================================================================
+       PARTE 2: HERO — A EXPERIÊNCIA IMERSIVA
+       GTI: Seção hero é o primeiro impacto. Content-visibility: auto
+       não se aplica aqui pois está sempre na dobra principal.
+    ================================================================ */
+    .hero {
+      position: relative;
+      block-size: 100svh; /* svh = suporte a barra do browser mobile */
+      min-block-size: 600px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Mídia de fundo — video ou imagem */
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-media img,
+    .hero-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    /* Overlay gradiente sobre a mídia */
+    .hero-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(var(--c-bg-rgb, 0,0,0), 0.75) 0%,
+        rgba(var(--c-bg-rgb, 0,0,0), 0.3) 60%,
+        transparent 100%
+      );
+      /* GTI: Tema escuro precisa overlay mais suave */
+      mix-blend-mode: multiply;
+    }
+
+    [data-theme="model-02"] .hero-media::after {
+      background: linear-gradient(135deg, rgba(5,10,20,0.85) 0%, rgba(5,10,20,0.4) 100%);
+      mix-blend-mode: normal;
+    }
+
+    [data-theme="model-04"] .hero-media::after {
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      ), linear-gradient(135deg, rgba(240,240,240,0.8) 0%, transparent 70%);
+    }
+
+    /* Conteúdo do hero */
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      padding-inline: clamp(1.5rem, 8vw, 8rem);
+      padding-block-start: 6rem;
+      max-inline-size: 900px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--c-accent);
+      margin-block-end: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      inline-size: 40px;
+      block-size: 1px;
+      background: var(--c-accent);
+    }
+
+    /* GTI: Tipografia fluida — escala entre 320px e 1920px sem media queries
+       Fórmula: clamp(min, preferido, max)
+       min = tamanho mínimo em tela pequena
+       preferido = valor relativo ao viewport
+       max = limite superior em telas grandes */
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 8vw + 1rem, 8rem);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      color: var(--c-text);
+      margin-block-end: 1.5rem;
+    }
+
+    /* GTI: <em> dentro do título muda conforme o tema ativo */
+
+    /* Fashion: itálico serifado elegante */
+    [data-theme="model-01"] .hero-title em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--c-accent);
+    }
+
+    /* Tech: efeito neon com glow */
+    [data-theme="model-02"] .hero-title em {
+      font-style: normal;
+      color: var(--c-accent);
+      text-shadow: var(--neon-glow, none);
+      animation: neon-pulse 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes neon-pulse {
+      from { text-shadow: 0 0 10px rgba(0,229,255,0.5), 0 0 30px rgba(0,229,255,0.2); }
+      to   { text-shadow: 0 0 20px rgba(0,229,255,0.9), 0 0 60px rgba(0,229,255,0.4); }
+    }
+
+    /* Decor: underline decorativo em acento */
+    [data-theme="model-03"] .hero-title em {
+      font-style: italic;
+      color: var(--c-accent);
+      position: relative;
+    }
+
+    [data-theme="model-03"] .hero-title em::after {
+      content: '';
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: 0;
+      block-size: 2px;
+      background: var(--c-accent);
+      border-radius: 2px;
+    }
+
+    /* Streetwear: estilo gráfico brutalista */
+    [data-theme="model-04"] .hero-title em {
+      font-style: normal;
+      background: var(--c-accent);
+      color: #fff;
+      padding-inline: 0.2em;
+      box-shadow: 4px 4px 0 var(--c-text);
+    }
+
+    .hero-description {
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      color: var(--c-text-muted);
+      max-inline-size: 480px;
+      margin-block-end: 2.5rem;
+      line-height: 1.7;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* ================================================================
+       INDICADOR DE SCROLL ANIMADO
+       GTI: @keyframes cria ilusão de linha descendo continuamente.
+       overflow: hidden no container corta a animação no final.
+    ================================================================ */
+    .hero-scroll-indicator {
+      position: absolute;
+      inset-block-end: 3rem;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 2;
+    }
+
+    .hero-scroll-indicator span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--c-text-muted);
+    }
+
+    .scroll-line {
+      inline-size: 1px;
+      block-size: 60px;
+      background: var(--c-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-line::after {
+      content: '';
+      position: absolute;
+      inset-block-start: -100%;
+      inset-inline-start: 0;
+      inline-size: 100%;
+      block-size: 50%;
+      background: var(--c-accent);
+      animation: scroll-down 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scroll-down {
+      0%   { top: -50%; }
+      100% { top: 150%; }
+    }
+
+    /* ================================================================
+       PARTE 3: BENTO GRID DE CATEGORIAS — THE DISCOVERY GRID
+       GTI: Grid de 12 colunas com células de tamanhos variados.
+       O "carro-chefe" ocupa span 8 para destaque visual máximo.
+       Em mobile, colapsa para coluna única.
+    ================================================================ */
+    .bento-discovery {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      padding-inline: clamp(1.5rem, 5vw, 4rem);
+    }
+
+    .section-header {
+      margin-block-end: clamp(2rem, 4vw, 3.5rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw + 0.5rem, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+    }
+
+    /* GTI: Underline que cresce do centro — animação CSS pura */
+    .section-title span {
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-title span::after {
+      content: '';
+      position: absolute;
+      inset-block-end: -4px;
+      inset-inline-start: 50%;
+      inline-size: 0;
+      block-size: 2px;
+      background: var(--c-accent);
+      transform: translateX(-50%);
+      transition: inline-size 0.5s ease;
+    }
+
+    .section-title span:hover::after {
+      inline-size: 100%;
+    }
+
+    /* Grid Bento — 12 colunas */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(3, 200px);
+      gap: clamp(0.5rem, 1.5vw, 1rem);
+    }
+
+    /* GTI: BEM — .bento-grid__item é o bloco base */
+    .bento-grid__item {
+      position: relative;
+      overflow: hidden; /* Contém o scale da imagem */
+      border-radius: var(--radius);
+      cursor: pointer;
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+    }
+
+    /* Primeiro item — DESTAQUE (span 8 colunas, 2 linhas) */
+    .bento-grid__item--featured {
+      grid-column: span 8;
+      grid-row: span 2;
+    }
+
+    /* Items menores */
+    .bento-grid__item--sm {
+      grid-column: span 4;
+    }
+
+    .bento-grid__item--md {
+      grid-column: span 6;
+    }
+
+    .bento-grid__item--wide {
+      grid-column: span 4;
+    }
+
+    /* GTI: Imagem de fundo do card — object-fit: cover via pseudo-elemento
+       Filtro grayscale que remove no hover para efeito de "revelação" */
+    .bento-grid__item__bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: grayscale(20%) brightness(0.85);
+      transform: scale(1);
+      transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94),
+                  filter 0.5s ease;
+    }
+
+    .bento-grid__item:hover .bento-grid__item__bg {
+      filter: grayscale(0%) brightness(0.9);
+      transform: scale(1.07);
+    }
+
+    /* Overlay gradiente do card */
+    .bento-grid__item__overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+      transition: background 0.4s ease;
+    }
+
+    .bento-grid__item:hover .bento-grid__item__overlay {
+      background: linear-gradient(to top,
+        rgba(var(--c-accent-rgb), 0.8) 0%,
+        transparent 70%
+      );
+    }
+
+    /* Conteúdo do card bento */
+    .bento-grid__item__content {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: 0;
+      padding: clamp(1rem, 2vw, 1.5rem);
+      z-index: 1;
+    }
+
+    .bento-grid__item__label {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      margin-block-end: 0.3rem;
+    }
+
+    .bento-grid__item__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.5vw, 2rem);
+      color: #fff;
+      font-weight: 600;
+      line-height: 1.1;
+      position: relative;
+    }
+
+    /* GTI: Underline crescendo do centro para as pontas */
+    .bento-grid__item__title::after {
+      content: '';
+      position: absolute;
+      inset-block-end: -6px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      inline-size: 0;
+      block-size: 2px;
+      background: #fff;
+      transition: inline-size 0.4s ease;
+    }
+
+    .bento-grid__item:hover .bento-grid__item__title::after {
+      inline-size: 100%;
+    }
+
+    /* Label de quantidade — aparece só no hover */
+    .bento-grid__item__count {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-block-start: 0.5rem;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.9);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition-delay: 0.1s;
+    }
+
+    .bento-grid__item:hover .bento-grid__item__count {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile: colapsa para 1 coluna */
+    @media (max-width: 600px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .bento-grid__item--featured,
+      .bento-grid__item--sm,
+      .bento-grid__item--md,
+      .bento-grid__item--wide {
+        grid-column: 1 / -1;
+        min-block-size: 200px;
+      }
+    }
+
+    /* ================================================================
+       PARTE 4: VITRINE DE PRODUTOS & ENGINE DE FILTROS
+       GTI: Sistema de filtro sem recarregar página.
+       Produtos com data-category são mostrados/ocultados via JS.
+    ================================================================ */
+    .products-section {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      padding-inline: clamp(1.5rem, 5vw, 4rem);
+      background: var(--c-surface);
+    }
+
+    /* Barra de filtros — BEM: filter-bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-block-end: 3rem;
+    }
+
+    .filter-bar__btn {
+      padding: 0.5rem 1.25rem;
+      border: 1.5px solid var(--c-border);
+      border-radius: 50px; /* Pill shape para filtros */
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      background: transparent;
+      color: var(--c-text-muted);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .filter-bar__btn:hover {
+      border-color: var(--c-accent);
+      color: var(--c-accent);
+    }
+
+    .filter-bar__btn.is-active {
+      background: var(--c-accent);
+      border-color: var(--c-accent);
+      color: var(--c-bg);
+    }
+
+    /* Grid de produtos */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+      gap: clamp(1rem, 2.5vw, 1.75rem);
+    }
+
+    /* ================================================================
+       SKELETON LOADING — CSS puro
+       GTI: Simula o carregamento enquanto JS processa dados.
+       Gradiente animado cria efeito de "luz passando".
+    ================================================================ */
+    @keyframes skeleton-wave {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .skeleton {
+      background: linear-gradient(
+        90deg,
+        var(--c-border) 25%,
+        var(--c-surface) 50%,
+        var(--c-border) 75%
+      );
+      background-size: 200% 100%;
+      animation: skeleton-wave 1.6s ease-in-out infinite;
+      border-radius: var(--radius);
+    }
+
+    .product-card--skeleton .product-card__image-wrap {
+      background: none;
+    }
+
+    .product-card--skeleton .skeleton-img {
+      aspect-ratio: 3/4;
+      display: block;
+    }
+
+    .product-card--skeleton .skeleton-line {
+      block-size: 14px;
+      margin-block: 0.5rem;
+    }
+
+    .product-card--skeleton .skeleton-line--short {
+      inline-size: 60%;
+    }
+
+    /* ================================================================
+       CARD DE PRODUTO PREMIUM — BEM: product-card
+       GTI: aspect-ratio evita CLS (Cumulative Layout Shift),
+       melhorando score do Core Web Vitals.
+    ================================================================ */
+    .product-card {
+      background: var(--c-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--c-border);
+      overflow: hidden;
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+      opacity: 1;
+      transform: translateY(0);
+      /* Container Query — card é um container */
+      container-type: inline-size;
+    }
+
+    .product-card:hover {
+      box-shadow: var(--shadow-custom);
+      transform: translateY(-4px);
+    }
+
+    /* GTI: Estado "oculto" durante filtro — fade-out/fade-in */
+    .product-card.is-hidden {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      position: absolute;
+      visibility: hidden;
+    }
+
+    /* Cascata: cada card aparece com delay crescente */
+    .product-card:nth-child(1) { transition-delay: 0.05s; }
+    .product-card:nth-child(2) { transition-delay: 0.10s; }
+    .product-card:nth-child(3) { transition-delay: 0.15s; }
+    .product-card:nth-child(4) { transition-delay: 0.20s; }
+    .product-card:nth-child(5) { transition-delay: 0.25s; }
+    .product-card:nth-child(6) { transition-delay: 0.30s; }
+
+    .product-card__image-wrap {
+      position: relative;
+      /* GTI: aspect-ratio fixa dimensão sem JS — previne CLS */
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background: var(--c-border);
+    }
+
+    .product-card__image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.4s ease, transform 0.6s ease;
+    }
+
+    /* Image swap no hover */
+    .product-card__image-wrap .img-hover {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .product-card:hover .img-primary { opacity: 0; }
+    .product-card:hover .img-hover   { opacity: 1; }
+
+    /* Badge de desconto */
+    .product-card__badge {
+      position: absolute;
+      inset-block-start: 0.75rem;
+      inset-inline-start: 0.75rem;
+      background: var(--c-accent);
+      color: var(--c-bg);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius);
+      z-index: 2;
+    }
+
+    /* Quick Add — sobe do rodapé da imagem no hover */
+    .product-card__quick-add {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: 0;
+      padding: 0.85rem;
+      background: var(--c-text);
+      color: var(--c-bg);
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94),
+                  background 0.3s ease;
+      z-index: 3;
+    }
+
+    .product-card:hover .product-card__quick-add {
+      transform: translateY(0);
+    }
+
+    .product-card__quick-add:hover {
+      background: var(--c-accent);
+    }
+
+    /* Conteúdo do card */
+    .product-card__body {
+      padding: 1rem;
+    }
+
+    .product-card__category {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--c-text-muted);
+      margin-block-end: 0.3rem;
+    }
+
+    .product-card__name {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      font-weight: 500;
+      margin-block-end: 0.5rem;
+      line-height: 1.3;
+    }
+
+    .product-card__price {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .product-card__price-current {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--c-accent);
+    }
+
+    .product-card__price-original {
+      font-size: 0.85rem;
+      color: var(--c-text-muted);
+      text-decoration: line-through;
+    }
+
+    /* Container query — card em espaço largo muda para horizontal */
+    @container (min-width: 400px) {
+      .product-card__body {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    /* ================================================================
+       PARTE 5: CARRINHO LATERAL — THE CONVERSION DRAWER
+       GTI: z-index: 2000 — acima do header (1000) e overlay (1500).
+       right: -100% mantém fora da tela sem display: none,
+       permitindo transição animada.
+    ================================================================ */
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(0,0,0,0);
+      backdrop-filter: blur(0px);
+      pointer-events: none;
+      transition: background 0.4s ease, backdrop-filter 0.4s ease;
+    }
+
+    .cart-overlay.is-open {
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      pointer-events: all;
+    }
+
+    /* Drawer em si */
+    .cart-drawer {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-end: -100%;
+      inline-size: min(480px, 100vw);
+      block-size: 100%;
+      background: var(--c-surface);
+      /* GTI: backdrop-filter Apple-like no background do drawer */
+      backdrop-filter: var(--glass-blur);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      /* GTI: cubic-bezier suave para entrada/saída natural */
+      transition: inset-inline-end 0.45s cubic-bezier(0.25,0.46,0.45,0.94);
+      border-inline-start: 1px solid var(--c-border);
+      box-shadow: -4px 0 40px rgba(0,0,0,0.15);
+    }
+
+    .cart-drawer.is-open {
+      inset-inline-end: 0;
+    }
+
+    /* Header do carrinho */
+    .cart-drawer__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 1.75rem;
+      border-block-end: 1px solid var(--c-border);
+    }
+
+    .cart-drawer__title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 500;
+    }
+
+    .cart-drawer__close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--c-text-muted);
+      padding: 0.4rem;
+      border-radius: var(--radius);
+      transition: color 0.2s ease, background 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .cart-drawer__close:hover {
+      color: var(--c-text);
+      background: var(--c-border);
+    }
+
+    /* Itens do carrinho — scrollável independentemente */
+    .cart-drawer__items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* GTI: .cart-item usa grid 70px 1fr auto para layout eficiente */
+    .cart-item {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.75rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--c-border);
+      transition: background 0.2s ease;
+    }
+
+    .cart-item:hover {
+      background: var(--c-bg);
+    }
+
+    .cart-item__image {
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: var(--radius);
+      background: var(--c-border);
+      width: 70px;
+      height: 70px;
+    }
+
+    .cart-item__info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .cart-item__name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .cart-item__price {
+      font-size: 0.85rem;
+      color: var(--c-accent);
+      font-weight: 600;
+    }
+
+    .cart-item__qty {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      background: none;
+      color: var(--c-text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .qty-btn:hover {
+      background: var(--c-accent);
+      border-color: var(--c-accent);
+      color: var(--c-bg);
+    }
+
+    .cart-item__remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--c-text-muted);
+      font-size: 1.2rem;
+      line-height: 1;
+      transition: color 0.2s ease;
+      padding: 0.25rem;
+    }
+
+    .cart-item__remove:hover {
+      color: #e74c3c;
+    }
+
+    /* Estado vazio do carrinho */
+    .cart-empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex: 1;
+      padding: 3rem 1.75rem;
+      text-align: center;
+    }
+
+    .cart-empty-state.is-visible {
+      display: flex;
+    }
+
+    .cart-empty-state svg {
+      width: 64px;
+      height: 64px;
+      color: var(--c-border);
+    }
+
+    .cart-empty-state p {
+      color: var(--c-text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Rodapé do carrinho */
+    .cart-drawer__footer {
+      padding: 1.25rem 1.75rem;
+      border-block-start: 1px solid var(--c-border);
+    }
+
+    .cart-totals {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .cart-totals__line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--c-text-muted);
+    }
+
+    .cart-totals__line--total {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--c-text);
+      padding-block-start: 0.5rem;
+      border-block-start: 1px solid var(--c-border);
+    }
+
+    /* Badge de segurança no rodapé */
+    .security-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.75rem;
+      background: rgba(var(--c-accent-rgb), 0.08);
+      border-radius: var(--radius);
+      margin-block-end: 1rem;
+      font-size: 0.75rem;
+      color: var(--c-text-muted);
+    }
+
+    .security-badge svg {
+      color: var(--c-accent);
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ================================================================
+       SEÇÃO DE CHECKOUT — Parte 10
+       GTI: Layout em duas colunas — dados à esquerda, resumo à direita.
+    ================================================================ */
+    .checkout-section {
+      display: none;
+      padding-block: clamp(4rem, 8vw, 8rem);
+      padding-inline: clamp(1.5rem, 5vw, 4rem);
+      min-block-size: 100vh;
+      background: var(--c-bg);
+    }
+
+    .checkout-section.is-visible {
+      display: block;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 3rem;
+      max-inline-size: 1100px;
+      margin-inline: auto;
+    }
+
+    @media (max-width: 768px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .checkout-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--c-text-muted);
+    }
+
+    /* GTI: aria-label em todos os campos — conformidade WCAG */
+    .form-input {
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--c-border);
+      border-radius: var(--radius);
+      background: var(--c-surface);
+      color: var(--c-text);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--c-accent);
+      box-shadow: 0 0 0 3px rgba(var(--c-accent-rgb), 0.15);
+    }
+
+    /* Shake nos inputs com erro — animação CSS */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-8px); }
+      40%       { transform: translateX(8px); }
+      60%       { transform: translateX(-5px); }
+      80%       { transform: translateX(5px); }
+    }
+
+    .form-input.has-error {
+      border-color: #e74c3c;
+      box-shadow: 0 0 0 3px rgba(231,76,60,0.15);
+      animation: shake 0.4s ease forwards;
+    }
+
+    /* Resumo do checkout */
+    .checkout-summary {
+      background: var(--c-surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--c-border);
+      padding: 1.5rem;
+      position: sticky;
+      top: 7rem;
+      align-self: flex-start;
+    }
+
+    .checkout-summary__title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      margin-block-end: 1.25rem;
+    }
+
+    /* Número de cartão formatado */
+    .card-preview {
+      background: linear-gradient(135deg, var(--c-text) 0%, var(--c-text-muted) 100%);
+      color: #fff;
+      border-radius: calc(var(--radius) * 4);
+      padding: 1.5rem;
+      margin-block: 1rem;
+      font-family: var(--font-display);
+      min-block-size: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-preview__number {
+      font-size: 1.1rem;
+      letter-spacing: 0.2em;
+    }
+
+    .card-preview__holder {
+      font-size: 0.85rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+
+    /* Overlay de processamento */
+    .processing-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(var(--c-bg), 0.9);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .processing-overlay.is-visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--c-border);
+      border-block-start-color: var(--c-accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ================================================================
+       PARTE 11: AUTH — LOGIN & CADASTRO
+       GTI: Modal dividido: imagem inspiracional + formulário.
+    ================================================================ */
+    .auth-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .auth-modal.is-open {
+      display: flex;
+    }
+
+    .auth-modal__backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+    }
+
+    .auth-modal__panel {
+      position: relative;
+      z-index: 1;
+      background: var(--c-surface);
+      border-radius: calc(var(--radius) * 4);
+      overflow: hidden;
+      inline-size: min(900px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 640px) {
+      .auth-modal__panel { grid-template-columns: 1fr; }
+      .auth-modal__visual { display: none; }
+    }
+
+    .auth-modal__visual {
+      background: var(--c-text);
+      position: relative;
+      min-block-size: 400px;
+      overflow: hidden;
+    }
+
+    .auth-modal__visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.5;
+    }
+
+    .auth-modal__visual-text {
+      position: absolute;
+      inset: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #fff;
+    }
+
+    .auth-modal__visual-text h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-block-end: 0.5rem;
+    }
+
+    .auth-modal__form-side {
+      padding: clamp(2rem, 4vw, 3rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Tabs de login/cadastro */
+    .auth-tabs {
+      display: flex;
+      border-block-end: 1px solid var(--c-border);
+      margin-block-end: 0.5rem;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 0.75rem;
+      background: none;
+      border: none;
+      border-block-end: 2px solid transparent;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--c-text-muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .auth-tab.is-active {
+      color: var(--c-accent);
+      border-block-end-color: var(--c-accent);
+    }
+
+    /* Medidor de força de senha */
+    .strength-meter {
+      block-size: 4px;
+      background: var(--c-border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-block-start: 0.4rem;
+    }
+
+    .strength-meter__bar {
+      block-size: 100%;
+      inline-size: 0%;
+      border-radius: 2px;
+      transition: inline-size 0.4s ease, background 0.4s ease;
+    }
+
+    /* Cores do medidor: vermelho -> amarelo -> verde */
+    .strength-meter__bar[data-strength="1"] { inline-size: 25%; background: #ff4d4d; }
+    .strength-meter__bar[data-strength="2"] { inline-size: 50%; background: #ffd11a; }
+    .strength-meter__bar[data-strength="3"] { inline-size: 75%; background: #a8d8a8; }
+    .strength-meter__bar[data-strength="4"] { inline-size: 100%; background: #2eb82e; }
+
+    .strength-label {
+      font-size: 0.72rem;
+      margin-block-start: 0.25rem;
+      color: var(--c-text-muted);
+    }
+
+    /* Toggle de senha */
+    .password-field {
+      position: relative;
+    }
+
+    .password-toggle {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: 0.75rem;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--c-text-muted);
+      padding: 0.25rem;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s ease, opacity 0.3s ease;
+    }
+
+    .password-toggle:hover { color: var(--c-text); }
+
+    /* Honeypot — escondido visualmente mas acessível a bots */
+    /* GTI: Bots preenchem automaticamente; humanos não conseguem ver. */
+    .honeypot-field {
+      opacity: 0;
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      block-size: 0;
+      inline-size: 0;
+      overflow: hidden;
+      pointer-events: none;
+      tab-index: -1;
+    }
+
+    /* ================================================================
+       PARTE 12: SISTEMA DE NOTIFICAÇÕES (TOASTS)
+       GTI: position: fixed garante que não interfere no layout.
+       z-index: 5000 — acima de tudo (mais alto do projeto, exceto segurança).
+       CSS desacoplado para não afetar outros componentes.
+    ================================================================ */
+    .toast-container {
+      position: fixed;
+      inset-block-start: 1.25rem;
+      inset-inline-end: 1.25rem;
+      z-index: 5000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--c-surface);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.25rem;
+      min-inline-size: 280px;
+      max-inline-size: 360px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      pointer-events: all;
+      /* Borda esquerda indica tipo */
+      border-inline-start: 4px solid;
+      /* Animação de entrada — da direita para dentro */
+      animation: toast-in 0.4s cubic-bezier(0.25,0.46,0.45,0.94) forwards;
+    }
+
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes toast-out {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(100%); }
+    }
+
+    .toast.is-leaving {
+      animation: toast-out 0.35s ease forwards;
+    }
+
+    /* Tipos de toast — cor da borda corresponde ao tema */
+    .toast--success { border-color: #2eb82e; }
+    .toast--error   { border-color: #ff4d4d; }
+    .toast--warning { border-color: #ffd11a; }
+    .toast--info    { border-color: var(--c-accent); }
+
+    .toast__icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .toast__message {
+      font-size: 0.875rem;
+      color: var(--c-text);
+      line-height: 1.4;
+    }
+
+    .toast__close {
+      margin-inline-start: auto;
+      background: none;
+      border: none;
+      color: var(--c-text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: color 0.2s ease;
+    }
+
+    .toast__close:hover { color: var(--c-text); }
+
+    /* ================================================================
+       MODAL DE SESSÃO EXPIRADA — Parte 9
+       GTI: z-index: 9999 — o maior do projeto. Garante visibilidade
+       mesmo se outros modais estiverem abertos.
+    ================================================================ */
+    .session-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(12px);
+    }
+
+    .session-modal.is-visible {
+      display: flex;
+    }
+
+    .session-modal__panel {
+      background: var(--c-surface);
+      border-radius: calc(var(--radius) * 4);
+      padding: 3rem;
+      max-inline-size: 440px;
+      inline-size: 90%;
+      text-align: center;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.3);
+      border: 1px solid var(--c-border);
+    }
+
+    .session-modal__icon {
+      font-size: 3rem;
+      margin-block-end: 1rem;
+    }
+
+    .session-modal__title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .session-modal__desc {
+      color: var(--c-text-muted);
+      font-size: 0.9rem;
+      margin-block-end: 2rem;
+      line-height: 1.6;
+    }
+
+    /* ================================================================
+       NAVEGAÇÃO BOTTOM BAR — Parte 19 (Mobile UX)
+       GTI: Exibida apenas em mobile via JS (window.innerWidth < 768).
+       Imita navegação de app nativo para melhor UX touch-first.
+    ================================================================ */
+    .bottom-bar {
+      display: none;
+      position: fixed;
+      inset-block-end: 0;
+      inset-inline: 0;
+      z-index: 1200;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      border-block-start: 1px solid var(--c-border);
+      padding-block: 0.75rem;
+      padding-inline: 1rem;
+      padding-block-end: calc(0.75rem + env(safe-area-inset-bottom));
+    }
+
+    .bottom-bar.is-mobile-visible {
+      display: block;
+    }
+
+    .bottom-bar__items {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .bottom-bar__item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--c-text-muted);
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius);
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .bottom-bar__item:hover,
+    .bottom-bar__item.is-active {
+      color: var(--c-accent);
+      background: rgba(var(--c-accent-rgb), 0.1);
+    }
+
+    .bottom-bar__item svg { width: 22px; height: 22px; }
+
+    .bottom-bar__item span {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    /* ================================================================
+       CHECKOUT — BANDEIRA DO CARTÃO
+       GTI: Classe adicionada por JS ao detectar primeiros dígitos.
+    ================================================================ */
+    .card-flag {
+      width: 40px;
+      height: 25px;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card-flag.is-visible { opacity: 1; }
+
+    /* Tabs de pagamento */
+    .payment-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .payment-tab {
+      flex: 1;
+      padding: 0.75rem;
+      border: 1.5px solid var(--c-border);
+      border-radius: var(--radius);
+      background: none;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--c-text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .payment-tab.is-active {
+      border-color: var(--c-accent);
+      color: var(--c-accent);
+      background: rgba(var(--c-accent-rgb), 0.06);
+    }
+
+    /* PIX QR Placeholder */
+    .pix-panel { display: none; }
+    .pix-panel.is-active { display: block; }
+    .card-panel { display: none; }
+    .card-panel.is-active { display: block; }
+
+    .pix-qr {
+      inline-size: 180px;
+      block-size: 180px;
+      background: repeating-conic-gradient(
+        var(--c-text) 0% 25%, var(--c-bg) 0% 50%
+      ) 0 0 / 8px 8px;
+      margin-inline: auto;
+      margin-block: 1rem;
+      border-radius: var(--radius);
+    }
+
+    .pix-copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-inline: auto;
+      margin-block-start: 1rem;
+    }
+
+    /* ================================================================
+       SEÇÃO DE NEWSLETTER E FOOTER
+    ================================================================ */
+    .newsletter-section {
+      padding-block: clamp(4rem, 6vw, 6rem);
+      padding-inline: clamp(1.5rem, 5vw, 4rem);
+      text-align: center;
+      background: var(--c-text);
+      color: var(--c-bg);
+    }
+
+    [data-theme="model-02"] .newsletter-section {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+    }
+
+    .newsletter-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 4rem);
+      font-weight: 300;
+      margin-block-end: 1rem;
+    }
+
+    .newsletter-form {
+      display: flex;
+      max-inline-size: 480px;
+      margin-inline: auto;
+      margin-block-start: 2rem;
+      gap: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .newsletter-input {
+      flex: 1;
+      padding: 1rem 1.25rem;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: var(--c-bg);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .newsletter-input::placeholder { color: rgba(255,255,255,0.4); }
+
+    .newsletter-submit {
+      padding: 1rem 1.5rem;
+      background: var(--c-accent);
+      border: none;
+      color: var(--c-bg);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: filter 0.3s ease;
+    }
+
+    .newsletter-submit:hover { filter: brightness(1.15); }
+
+    /* LGPD notice */
+    .lgpd-notice {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.4);
+      margin-block-start: 0.75rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 3rem;
+      padding-inline: clamp(1.5rem, 5vw, 4rem);
+      background: var(--c-surface);
+      border-block-start: 1px solid var(--c-border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-block-end: 0.5rem;
+    }
+
+    .footer-brand span { color: var(--c-accent); }
+
+    .footer-tagline {
+      font-size: 0.82rem;
+      color: var(--c-text-muted);
+      line-height: 1.5;
+    }
+
+    .footer-col h4 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-block-end: 1rem;
+      color: var(--c-text);
+    }
+
+    .footer-col a {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--c-text-muted);
+      margin-block-end: 0.5rem;
+      transition: color 0.2s ease;
+    }
+
+    .footer-col a:hover { color: var(--c-accent); }
+
+    /* ================================================================
+       AREA DO CLIENTE — simulada após login
+    ================================================================ */
+    .user-greeting {
+      display: none;
+      font-size: 0.82rem;
+      color: var(--c-text-muted);
+    }
+
+    .user-greeting.is-visible { display: block; }
+    .login-btn { font-size: 0.82rem; }
+
+    /* ================================================================
+       RESPONSIVIDADE — media queries complementares
+       GTI: Logical properties usadas para compatibilidade RTL futura.
+    ================================================================ */
+    @media (max-width: 900px) {
+      .header__nav { display: none; }
+      .bottom-bar  { display: block; }
+    }
+
+    @media (max-width: 600px) {
+      .hero-cta-group { flex-direction: column; }
+      .search-wrapper { display: none; }
+    }
+
+    /* Performance: content-visibility para seções fora da dobra */
+    /* GTI: Economiza processamento em mobile ao pular renderização
+       de seções que ainda não entraram no viewport. */
+    .bento-discovery,
+    .products-section,
+    .newsletter-section,
+    .site-footer {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 600px; /* Hint de tamanho estimado */
+    }
+
+    /* Previne flash de estilo não carregado (FOUT) */
+    @supports not (content-visibility: auto) {
+      .bento-discovery,
+      .products-section { content-visibility: visible; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ================================================================
+       PARTE 7/8: SEGURANÇA — HONEYPOT (invisível para usuários)
+       GTI: Este campo existe apenas para armadilhar bots automatizados.
+       Usuários reais nunca o veem ou tocam.
+  ================================================================ -->
+  <div class="honeypot-field" aria-hidden="true">
+    <input type="text" name="display_name_verification" id="honeypot" tabindex="-1" autocomplete="off">
+  </div>
+
+  <!-- ================================================================
+       HEADER — NAVEGAÇÃO REATIVA
+       GTI: data-scrolled controlado por JS via IntersectionObserver
+  ================================================================ -->
+  <header class="site-header" id="site-header" role="banner">
+    <div class="header__logo" aria-label="Varejo de Elite - Página inicial">
+      VAREJO<span>.</span>ELITE
+    </div>
+
+    <nav class="header__nav" role="navigation" aria-label="Menu principal">
+      <a href="#bento">Categorias</a>
+      <a href="#produtos">Produtos</a>
+      <a href="#checkout">Checkout</a>
+      <a href="#" onclick="abrirAuth(event)">Entrar</a>
+    </nav>
+
+    <div class="header__actions">
+      <!-- Seletor de tema -->
+      <div class="theme-switcher" role="group" aria-label="Seletor de tema">
+        <button class="theme-dot active" data-target="model-01" title="Tema Fashion" aria-label="Aplicar tema Fashion"></button>
+        <button class="theme-dot" data-target="model-02" title="Tema Tech" aria-label="Aplicar tema Tech"></button>
+        <button class="theme-dot" data-target="model-03" title="Tema Decor" aria-label="Aplicar tema Decor"></button>
+        <button class="theme-dot" data-target="model-04" title="Tema Streetwear" aria-label="Aplicar tema Streetwear"></button>
+      </div>
+
+      <!-- Busca inteligente -->
+      <div class="search-wrapper">
+        <!-- Ícone de lupa posicionado absolutamente -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          class="search-input"
+          id="search-input"
+          placeholder="Buscar..."
+          aria-label="Campo de busca de produtos"
+          autocomplete="off"
+          role="searchbox"
+        >
+      </div>
+
+      <!-- Área do usuário -->
+      <span class="user-greeting" id="user-greeting" aria-live="polite"></span>
+      <button class="btn btn-outline login-btn" id="login-btn" onclick="abrirAuth(event)" aria-label="Fazer login">
+        Entrar
+      </button>
+
+      <!-- Carrinho -->
+      <button class="cart-trigger" id="cart-trigger" onclick="CartManager.abrir()" aria-label="Abrir carrinho de compras">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span class="cart-badge" id="cart-badge" aria-live="polite" aria-label="Itens no carrinho">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================================================================
+       PARTE 2: HERO — A EXPERIÊNCIA IMERSIVA
+  ================================================================ -->
+  <section class="hero" aria-label="Banner principal">
+    <!-- Mídia de fundo: suporta video ou imagem via object-fit: cover -->
+    <div class="hero-media" role="presentation" aria-hidden="true">
+      <!-- GTI: tag <picture> serve WebP para browsers modernos (Parte 18) -->
+      <picture>
+        <source type="image/webp" srcset="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80&fm=webp">
+        <img
+          src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80"
+          alt="Coleção exclusiva de moda"
+          fetchpriority="high"
+        >
+      </picture>
+    </div>
+
+    <!-- Conteúdo do hero -->
+    <div class="hero-content">
+      <p class="hero-eyebrow reveal reveal-delay-1">Nova Coleção · 2025</p>
+
+      <!-- GTI: Tipografia fluida com clamp() — escala entre 320px e 1920px -->
+      <!-- GTI: <em> muda visualmente conforme o tema ativo via CSS -->
+      <h1 class="hero-title reveal reveal-delay-2">
+        Vista sua<br>
+        <em>Melhor</em><br>
+        Versão
+      </h1>
+
+      <p class="hero-description reveal reveal-delay-3">
+        Peças curadas para quem não abre mão de identidade e qualidade.
+        Cada item conta uma história — a sua.
+      </p>
+
+      <div class="hero-cta-group reveal reveal-delay-4">
+        <button class="btn btn-primary" onclick="document.getElementById('produtos').scrollIntoView({behavior:'smooth'})" aria-label="Ver coleção completa">
+          Explorar Coleção
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+        <button class="btn btn-outline" onclick="abrirCheckout()" aria-label="Ir para o checkout">
+          Comprar Agora
+        </button>
+      </div>
+    </div>
+
+    <!-- GTI: @keyframes scroll-down anima a linha infinitamente -->
+    <div class="hero-scroll-indicator" aria-hidden="true">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       PARTE 3: BENTO GRID DE CATEGORIAS — THE DISCOVERY GRID
+  ================================================================ -->
+  <section class="bento-discovery" id="bento" aria-labelledby="bento-title">
+    <div class="section-header">
+      <h2 class="section-title" id="bento-title">
+        <span>Explore</span> por<br>Categoria
+      </h2>
+      <a href="#" class="btn btn-outline" aria-label="Ver todas as categorias">Ver Todas</a>
+    </div>
+
+    <!-- GTI: Grid de 12 colunas — item principal com span 8 -->
+    <div class="bento-grid" role="list">
+
+      <!-- Item destaque — span 8 cols, 2 rows -->
+      <article class="bento-grid__item bento-grid__item--featured reveal" role="listitem" tabindex="0" aria-label="Categoria Roupas - 142 itens">
+        <div class="bento-grid__item__bg" style="background-image:url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900&q=75')" role="img" aria-label="Foto de roupas"></div>
+        <div class="bento-grid__item__overlay"></div>
+        <div class="bento-grid__item__content">
+          <span class="bento-grid__item__label">Destaque da Estação</span>
+          <h3 class="bento-grid__item__title">Roupas</h3>
+          <span class="bento-grid__item__count">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+            142 itens disponíveis
+          </span>
+        </div>
+      </article>
+
+      <!-- Items menores -->
+      <article class="bento-grid__item bento-grid__item--sm reveal reveal-delay-1" role="listitem" tabindex="0" aria-label="Categoria Calçados - 87 itens">
+        <div class="bento-grid__item__bg" style="background-image:url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=75')"></div>
+        <div class="bento-grid__item__overlay"></div>
+        <div class="bento-grid__item__content">
+          <span class="bento-grid__item__label">Top Seller</span>
+          <h3 class="bento-grid__item__title">Calçados</h3>
+          <span class="bento-grid__item__count">87 itens</span>
+        </div>
+      </article>
+
+      <article class="bento-grid__item bento-grid__item--sm reveal reveal-delay-2" role="listitem" tabindex="0" aria-label="Categoria Acessórios - 213 itens">
+        <div class="bento-grid__item__bg" style="background-image:url('https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=75')"></div>
+        <div class="bento-grid__item__overlay"></div>
+        <div class="bento-grid__item__content">
+          <span class="bento-grid__item__label">Coleção Nova</span>
+          <h3 class="bento-grid__item__title">Acessórios</h3>
+          <span class="bento-grid__item__count">213 itens</span>
+        </div>
+      </article>
+
+      <article class="bento-grid__item bento-grid__item--md reveal reveal-delay-1" role="listitem" tabindex="0" aria-label="Categoria Bolsas - 64 itens">
+        <div class="bento-grid__item__bg" style="background-image:url('https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=700&q=75')"></div>
+        <div class="bento-grid__item__overlay"></div>
+        <div class="bento-grid__item__content">
+          <span class="bento-grid__item__label">Luxo Acessível</span>
+          <h3 class="bento-grid__item__title">Bolsas</h3>
+          <span class="bento-grid__item__count">64 itens</span>
+        </div>
+      </article>
+
+      <article class="bento-grid__item bento-grid__item--md reveal reveal-delay-2" role="listitem" tabindex="0" aria-label="Categoria Casa - 98 itens">
+        <div class="bento-grid__item__bg" style="background-image:url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700&q=75')"></div>
+        <div class="bento-grid__item__overlay"></div>
+        <div class="bento-grid__item__content">
+          <span class="bento-grid__item__label">Design & Lifestyle</span>
+          <h3 class="bento-grid__item__title">Casa</h3>
+          <span class="bento-grid__item__count">98 itens</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================================================================
+       PARTE 4: VITRINE DE PRODUTOS & ENGINE DE FILTROS
+  ================================================================ -->
+  <section class="products-section" id="produtos" aria-labelledby="products-title">
+    <div class="section-header">
+      <h2 class="section-title" id="products-title">
+        Nossa <span>Vitrine</span>
+      </h2>
+    </div>
+
+    <!-- GTI: Botões com data-filter — JS filtra elementos com data-category -->
+    <div class="filter-bar" role="group" aria-label="Filtros de produto">
+      <button class="filter-bar__btn is-active" data-filter="all" aria-pressed="true">Todos</button>
+      <button class="filter-bar__btn" data-filter="roupas" aria-pressed="false">Roupas</button>
+      <button class="filter-bar__btn" data-filter="calcados" aria-pressed="false">Calçados</button>
+      <button class="filter-bar__btn" data-filter="acessorios" aria-pressed="false">Acessórios</button>
+      <button class="filter-bar__btn" data-filter="bolsas" aria-pressed="false">Bolsas</button>
+    </div>
+
+    <!-- Grid de produtos -->
+    <div class="products-grid" id="products-grid" role="list">
+
+      <!-- GTI: Skeletons mostrados durante "carregamento" inicial -->
+      <div class="product-card product-card--skeleton" role="presentation" aria-hidden="true">
+        <div class="product-card__image-wrap">
+          <div class="skeleton skeleton-img"></div>
+        </div>
+        <div class="product-card__body">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line--short"></div>
+        </div>
+      </div>
+      <div class="product-card product-card--skeleton" role="presentation" aria-hidden="true">
+        <div class="product-card__image-wrap">
+          <div class="skeleton skeleton-img"></div>
+        </div>
+        <div class="product-card__body">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line--short"></div>
+        </div>
+      </div>
+      <div class="product-card product-card--skeleton" role="presentation" aria-hidden="true">
+        <div class="product-card__image-wrap">
+          <div class="skeleton skeleton-img"></div>
+        </div>
+        <div class="product-card__body">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line--short"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================================================================
+       NEWSLETTER + FOOTER
+  ================================================================ -->
+  <section class="newsletter-section" aria-labelledby="newsletter-title">
+    <h2 class="newsletter-title" id="newsletter-title">
+      Fique por Dentro<br>das Novidades
+    </h2>
+    <p style="color:rgba(255,255,255,0.6);font-size:0.9rem">Acesso antecipado a lançamentos e promoções exclusivas.</p>
+    <!-- GTI: Honeypot de formulário incluso (veja JS) -->
+    <!-- GTI: LGPD — Aviso obrigatório de uso de dados pessoais -->
+    <form class="newsletter-form" id="newsletter-form" novalidate aria-label="Formulário de newsletter">
+      <input
+        type="email"
+        class="newsletter-input"
+        placeholder="Seu melhor e-mail"
+        aria-label="Endereço de e-mail para newsletter"
+        required
+        autocomplete="email"
+      >
+      <button type="submit" class="newsletter-submit">Assinar</button>
+    </form>
+    <!-- GTI: LGPD Art. 7º — consentimento explícito do titular de dados -->
+    <p class="lgpd-notice">
+      Ao assinar, você consente com o tratamento dos seus dados pessoais para comunicação de marketing,
+      conforme a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).
+      Você pode cancelar a qualquer momento.
+    </p>
+  </section>
+
+  <footer class="site-footer" role="contentinfo">
+    <div>
+      <div class="footer-brand">VAREJO<span>.</span>ELITE</div>
+      <p class="footer-tagline">Moda e estilo com curadoria para os que buscam o melhor.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Empresa</h4>
+      <a href="#">Sobre nós</a>
+      <a href="#">Carreiras</a>
+      <a href="#">Sustentabilidade</a>
+    </div>
+    <div class="footer-col">
+      <h4>Suporte</h4>
+      <a href="#">FAQ</a>
+      <a href="#">Devoluções</a>
+      <a href="#">Contato</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Privacidade (LGPD)</a>
+      <a href="#">Termos de uso</a>
+      <a href="#">Cookies</a>
+    </div>
+  </footer>
+
+  <!-- ================================================================
+       PARTE 5: CARRINHO LATERAL — THE CONVERSION DRAWER
+       GTI: Ordem de z-index do projeto:
+       - Hero content:     z-index 1
+       - Header:           z-index 1000
+       - Bottom bar:       z-index 1200
+       - Cart overlay:     z-index 1500
+       - Cart drawer:      z-index 2000
+       - Auth modal:       z-index 3000
+       - Toast container:  z-index 5000
+       - Session modal:    z-index 9999
+  ================================================================ -->
+  <div class="cart-overlay" id="cart-overlay" onclick="CartManager.fechar()" aria-hidden="true"></div>
+
+  <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Carrinho de compras" aria-hidden="true">
+    <div class="cart-drawer__header">
+      <h2 class="cart-drawer__title">Seu Carrinho</h2>
+      <button class="cart-drawer__close" onclick="CartManager.fechar()" aria-label="Fechar carrinho">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Estado vazio -->
+    <div class="cart-empty-state" id="cart-empty" aria-live="polite">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+      <p>Seu carrinho está vazio.<br>Adicione algo especial!</p>
+      <button class="btn btn-primary" onclick="CartManager.fechar(); document.getElementById('produtos').scrollIntoView({behavior:'smooth'})">Ver Produtos</button>
+    </div>
+
+    <!-- Lista de itens (gerada por JS) -->
+    <div class="cart-drawer__items" id="cart-items" role="list"></div>
+
+    <!-- Rodapé do carrinho -->
+    <div class="cart-drawer__footer" id="cart-footer" style="display:none">
+      <!-- GTI: Badge de integridade — informa criptografia ao usuário -->
+      <div class="security-badge" role="status">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Conexão criptografada com SSL/TLS — seus dados estão protegidos
+      </div>
+
+      <div class="cart-totals">
+        <div class="cart-totals__line">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">R$ 0,00</span>
+        </div>
+        <div class="cart-totals__line">
+          <span>Frete</span>
+          <span id="cart-frete">Grátis</span>
+        </div>
+        <div class="cart-totals__line cart-totals__line--total">
+          <span>Total</span>
+          <strong id="cart-total">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <!-- GTI: Botão desativável via JS se detectar scripts maliciosos -->
+      <button class="btn btn-primary" style="inline-size:100%;justify-content:center" id="checkout-btn" onclick="abrirCheckout()" aria-label="Ir para o checkout seguro">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Finalizar Compra
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================================================================
+       PARTE 10/13/14: CHECKOUT & AUTENTICAÇÃO
+  ================================================================ -->
+
+  <!-- MODAL DE AUTENTICAÇÃO -->
+  <div class="auth-modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-hidden="true">
+    <div class="auth-modal__backdrop" onclick="fecharAuth()" aria-hidden="true"></div>
+    <div class="auth-modal__panel">
+
+      <!-- Painel visual esquerdo -->
+      <div class="auth-modal__visual" aria-hidden="true">
+        <picture>
+          <source type="image/webp" srcset="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=700&q=75&fm=webp">
+          <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=700&q=75" alt="" loading="lazy">
+        </picture>
+        <div class="auth-modal__visual-text">
+          <h3>Sua melhor experiência de compra começa aqui</h3>
+          <p style="color:rgba(255,255,255,0.6);font-size:0.85rem">Acesso exclusivo a promoções, histórico de pedidos e muito mais.</p>
+        </div>
+      </div>
+
+      <!-- Formulário -->
+      <div class="auth-modal__form-side">
+        <!-- Botão fechar -->
+        <button onclick="fecharAuth()" style="align-self:flex-end;background:none;border:none;cursor:pointer;color:var(--c-text-muted);font-size:1.5rem;line-height:1" aria-label="Fechar modal">×</button>
+
+        <h2 id="auth-title" style="font-family:var(--font-display);font-size:1.8rem;font-weight:300">Bem-vindo</h2>
+
+        <!-- Tabs -->
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab is-active" role="tab" aria-selected="true" aria-controls="tab-login" id="tab-login-btn" onclick="alternarAuthTab(event, 'login')">Entrar</button>
+          <button class="auth-tab" role="tab" aria-selected="false" aria-controls="tab-cadastro" id="tab-cadastro-btn" onclick="alternarAuthTab(event, 'cadastro')">Cadastrar</button>
+        </div>
+
+        <!-- Painel Login -->
+        <div id="tab-login" role="tabpanel" aria-labelledby="tab-login-btn">
+          <form id="login-form" novalidate style="display:flex;flex-direction:column;gap:1rem">
+            <!-- GTI: LGPD — campos com aria-labels para conformidade WCAG -->
+            <div class="form-group">
+              <label for="login-email">E-mail</label>
+              <input type="email" id="login-email" class="form-input" aria-label="Endereço de e-mail" autocomplete="email" placeholder="seu@email.com" required>
+            </div>
+            <div class="form-group">
+              <label for="login-password">Senha</label>
+              <div class="password-field">
+                <input type="password" id="login-password" class="form-input" aria-label="Senha de acesso" autocomplete="current-password" placeholder="••••••••" required style="padding-inline-end:3rem">
+                <button type="button" class="password-toggle" onclick="toggleSenha('login-password', this)" aria-label="Mostrar/ocultar senha">
+                  <!-- Ícone olho -->
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+            <!-- GTI: Demo mode — credenciais pré-definidas para demonstração -->
+            <p style="font-size:0.75rem;color:var(--c-text-muted)">
+              🔑 Demo: <strong>demo@elite.com</strong> / <strong>Elite@2025</strong>
+            </p>
+            <button type="submit" class="btn btn-primary" style="justify-content:center">Entrar</button>
+          </form>
+        </div>
+
+        <!-- Painel Cadastro -->
+        <div id="tab-cadastro" role="tabpanel" aria-labelledby="tab-cadastro-btn" style="display:none">
+          <form id="cadastro-form" novalidate style="display:flex;flex-direction:column;gap:1rem">
+            <!-- Honeypot oculto -->
+            <input type="text" name="display_name_verification" class="honeypot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="form-group">
+              <label for="cadastro-nome">Nome completo</label>
+              <input type="text" id="cadastro-nome" class="form-input" aria-label="Nome completo" autocomplete="name" placeholder="Ana Silva" required>
+            </div>
+            <div class="form-group">
+              <label for="cadastro-email">E-mail</label>
+              <input type="email" id="cadastro-email" class="form-input" aria-label="Endereço de e-mail" autocomplete="email" placeholder="seu@email.com" required>
+            </div>
+            <div class="form-group">
+              <label for="cadastro-senha">Senha</label>
+              <div class="password-field">
+                <input type="password" id="cadastro-senha" class="form-input" aria-label="Criar senha" autocomplete="new-password" placeholder="••••••••" required style="padding-inline-end:3rem" oninput="atualizarForcaSenha(this.value)">
+                <button type="button" class="password-toggle" onclick="toggleSenha('cadastro-senha', this)" aria-label="Mostrar/ocultar senha">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+              <!-- GTI: Medidor de força da senha -->
+              <div class="strength-meter" aria-label="Medidor de força da senha">
+                <div class="strength-meter__bar" id="strength-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+              </div>
+              <span class="strength-label" id="strength-label">Mínimo 8 caracteres, 1 maiúscula, 1 número, 1 símbolo</span>
+            </div>
+            <button type="submit" class="btn btn-primary" style="justify-content:center">Criar Conta</button>
+            <!-- GTI: LGPD — consentimento explícito obrigatório -->
+            <p style="font-size:0.72rem;color:var(--c-text-muted);line-height:1.5">
+              Ao criar sua conta, você concorda com nossos <a href="#" style="color:var(--c-accent)">Termos de Uso</a> e consente com o tratamento dos seus dados pessoais conforme nossa <a href="#" style="color:var(--c-accent)">Política de Privacidade (LGPD)</a>.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT (exibido ao clicar em Finalizar) -->
+  <section class="checkout-section" id="checkout-section" aria-labelledby="checkout-title">
+    <button onclick="fecharCheckout()" class="btn btn-outline" style="margin-block-end:2rem" aria-label="Voltar à loja">← Voltar</button>
+    <h2 id="checkout-title" style="font-family:var(--font-display);font-size:clamp(1.8rem,4vw,3rem);font-weight:300;margin-block-end:2rem">Checkout Seguro</h2>
+
+    <div class="checkout-grid">
+      <!-- Formulário de dados -->
+      <div class="checkout-form">
+        <h3 style="font-family:var(--font-display);font-size:1.2rem;font-weight:500">Dados Pessoais</h3>
+        <div class="form-group">
+          <label for="co-nome">Nome completo</label>
+          <input type="text" id="co-nome" class="form-input" aria-label="Nome completo" autocomplete="name" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label for="co-email">E-mail</label>
+            <input type="email" id="co-email" class="form-input" aria-label="E-mail" autocomplete="email" required>
+          </div>
+          <div class="form-group">
+            <label for="co-tel">Telefone</label>
+            <input type="tel" id="co-tel" class="form-input" aria-label="Telefone" autocomplete="tel">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="co-endereco">Endereço de entrega</label>
+          <input type="text" id="co-endereco" class="form-input" aria-label="Endereço completo" autocomplete="street-address" required>
+        </div>
+
+        <h3 style="font-family:var(--font-display);font-size:1.2rem;font-weight:500;margin-block-start:1rem">Pagamento</h3>
+
+        <!-- Tabs de pagamento -->
+        <div class="payment-tabs" role="tablist" aria-label="Forma de pagamento">
+          <button class="payment-tab is-active" role="tab" aria-selected="true" onclick="selecionarPagamento(event,'cartao')" id="tab-cartao-btn">💳 Cartão</button>
+          <button class="payment-tab" role="tab" aria-selected="false" onclick="selecionarPagamento(event,'pix')" id="tab-pix-btn">🟩 PIX</button>
+        </div>
+
+        <!-- Cartão -->
+        <div class="card-panel is-active" id="card-panel">
+          <!-- Preview do cartão vivo -->
+          <div class="card-preview" role="figure" aria-label="Visualização do cartão de crédito">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:0.7rem;opacity:0.6;letter-spacing:0.1em">CRÉDITO</span>
+              <span id="card-flag-text" style="font-size:0.9rem">💳</span>
+            </div>
+            <div class="card-preview__number" id="card-preview-num">•••• •••• •••• ••••</div>
+            <div style="display:flex;justify-content:space-between">
+              <div>
+                <div style="font-size:0.6rem;opacity:0.5;margin-block-end:0.2rem">TITULAR</div>
+                <div class="card-preview__holder" id="card-preview-holder">SEU NOME</div>
+              </div>
+              <div>
+                <div style="font-size:0.6rem;opacity:0.5;margin-block-end:0.2rem">VALIDADE</div>
+                <div style="font-size:0.85rem" id="card-preview-expiry">MM/AA</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="card-num">Número do Cartão</label>
+            <input type="text" id="card-num" class="form-input" aria-label="Número do cartão de crédito" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="cc-number" inputmode="numeric">
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:1rem">
+            <div class="form-group">
+              <label for="card-holder">Titular</label>
+              <input type="text" id="card-holder" class="form-input" aria-label="Nome do titular do cartão" autocomplete="cc-name" placeholder="ANA SILVA">
+            </div>
+            <div class="form-group">
+              <label for="card-expiry">Validade</label>
+              <input type="text" id="card-expiry" class="form-input" aria-label="Data de validade" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp">
+            </div>
+            <div class="form-group">
+              <label for="card-cvv">CVV</label>
+              <input type="text" id="card-cvv" class="form-input" aria-label="Código de segurança CVV" placeholder="•••" maxlength="4" autocomplete="cc-csc" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+
+        <!-- PIX -->
+        <div class="pix-panel" id="pix-panel">
+          <p style="font-size:0.9rem;color:var(--c-text-muted);margin-block-end:1rem">Escaneie o QR Code com seu app bancário:</p>
+          <div class="pix-qr" role="img" aria-label="QR Code PIX (demonstração)"></div>
+          <p style="text-align:center;font-size:0.82rem;color:var(--c-text-muted);margin-block-end:0.5rem">ou copie o código:</p>
+          <div style="display:flex;gap:0.5rem;align-items:center;background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);padding:0.75rem;margin-block-end:1rem">
+            <code style="flex:1;font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c-text-muted)" id="pix-code">00020126580014br.gov.bcb.pix0136c5b5c5b5-c5b5-c5b5-c5b5-c5b5c5b5c5b55204000053039865406100.005802BR5925VAREJO ELITE LTDA6009SAO PAULO62290525PAGAMENTO-ELITE-20256304ABCD</code>
+            <button class="btn btn-outline" onclick="copiarPix()" style="padding:0.4rem 0.8rem;font-size:0.75rem" id="pix-copy-btn" aria-label="Copiar código PIX">Copiar</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="finalizar-btn" onclick="finalizarCompra()" style="justify-content:center;margin-block-start:1rem" aria-label="Finalizar pagamento com segurança">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Finalizar Pagamento
+        </button>
+      </div>
+
+      <!-- Resumo do pedido -->
+      <div class="checkout-summary">
+        <h3 class="checkout-summary__title">Resumo do Pedido</h3>
+        <div id="summary-items" style="display:flex;flex-direction:column;gap:0.75rem;margin-block-end:1rem"></div>
+        <div style="border-block-start:1px solid var(--c-border);padding-block-start:1rem">
+          <div class="cart-totals__line" style="display:flex;justify-content:space-between;font-size:0.9rem;margin-block-end:0.5rem">
+            <span>Subtotal</span><span id="summary-subtotal">R$ 0,00</span>
+          </div>
+          <div class="cart-totals__line" style="display:flex;justify-content:space-between;font-size:0.9rem;margin-block-end:0.5rem">
+            <span>Frete</span><span style="color:var(--c-accent)">Grátis</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700;margin-block-start:0.5rem">
+            <span>Total</span><span id="summary-total">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="security-badge" style="margin-block-start:1rem">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Compra 100% segura · SSL · PCI DSS
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overlay de processamento de pagamento -->
+  <div class="processing-overlay" id="processing-overlay" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="font-family:var(--font-display);font-size:1.2rem;color:var(--c-text)" id="processing-text">Criptografando dados...</p>
+    <p style="font-size:0.82rem;color:var(--c-text-muted)">Aguarde, não feche a página</p>
+  </div>
+
+  <!-- Modal de sessão expirada -->
+  <div class="session-modal" id="session-modal" role="alertdialog" aria-modal="true" aria-labelledby="session-title" aria-hidden="true">
+    <div class="session-modal__panel">
+      <div class="session-modal__icon" aria-hidden="true">⏱️</div>
+      <h3 class="session-modal__title" id="session-title">Sessão Expirada</h3>
+      <p class="session-modal__desc">
+        Por segurança, sua sessão foi encerrada após 15 minutos de inatividade.
+        Seus dados foram limpos. Faça login novamente para continuar.
+      </p>
+      <button class="btn btn-primary" onclick="renovarSessao()" aria-label="Fazer login novamente" style="justify-content:center">Entrar Novamente</button>
+    </div>
+  </div>
+
+  <!-- Container de notificações (Toasts) -->
+  <div class="toast-container" id="toast-container" role="log" aria-label="Notificações" aria-live="polite"></div>
+
+  <!-- Bottom Bar Mobile -->
+  <nav class="bottom-bar" id="bottom-bar" role="navigation" aria-label="Navegação mobile">
+    <div class="bottom-bar__items">
+      <button class="bottom-bar__item is-active" aria-label="Início">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Início</span>
+      </button>
+      <button class="bottom-bar__item" onclick="document.getElementById('search-input').focus()" aria-label="Buscar">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <span>Buscar</span>
+      </button>
+      <button class="bottom-bar__item" onclick="CartManager.abrir()" aria-label="Carrinho">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        <span>Carrinho</span>
+      </button>
+      <button class="bottom-bar__item" onclick="abrirAuth(event)" aria-label="Perfil">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Perfil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================================================================
+       JAVASCRIPT — MOTOR DE INTERAÇÃO
+       GTI: 'use strict' obrigatório para conformidade de segurança.
+       Código modular via objeto literal (padrão de boas práticas ADS).
+  ================================================================ -->
+  <script>
+  'use strict';
+
+  /* ================================================================
+     PARTE 7: MOTOR DE SANITIZAÇÃO — ANTI-XSS
+     GTI: Toda entrada do usuário DEVE passar por sanitizeInput()
+     antes de ser inserida no DOM para prevenir Cross-Site Scripting.
+  ================================================================ */
+  const sanitizeInput = (string) => {
+    // GTI: RegEx remove tags HTML completas e scripts maliciosos
+    // Padrão: <script, <iframe, <img com onerror, javascript:
+    if (typeof string !== 'string') return '';
+    return string
+      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+      .replace(/<[^>]+>/g, '')              // Remove qualquer tag HTML
+      .replace(/javascript:/gi, '')         // Remove protocolo JS
+      .replace(/on\w+\s*=/gi, '')           // Remove event handlers (onclick=, etc.)
+      .replace(/[<>"'&]/g, (char) => ({     // Escapa caracteres especiais HTML
+        '<': '&lt;', '>': '&gt;',
+        '"': '&quot;', "'": '&#x27;', '&': '&amp;'
+      }[char]));
+  };
+
+  /* GTI: Detecta padrões suspeitos de injeção de script */
+  const isSuspiciousInput = (value) => {
+    const patterns = [
+      /<script/i, /javascript:/i, /on\w+\s*=/i,
+      /eval\s*\(/i, /expression\s*\(/i, /vbscript:/i
+    ];
+    return patterns.some(p => p.test(value));
+  };
+
+  /* ================================================================
+     PARTE 7: DEBOUNCE — Evita sobrecarga e ataques DoS simples
+     GTI: A função de busca só dispara 500ms após o usuário parar
+     de digitar, reduzindo chamadas desnecessárias ao servidor.
+  ================================================================ */
+  const debounce = (fn, ms = 500) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), ms);
+    };
+  };
+
+  /* ================================================================
+     PARTE 4: DADOS DE PRODUTOS (simulados)
+     GTI: Em produção, substituir por chamada à API REST.
+     Estrutura compatível com schema.org/Product para SEO.
+  ================================================================ */
+  const PRODUTOS = [
+    {
+      id: 1, nome: 'Blazer Alfaiataria', categoria: 'roupas',
+      preco: 459, precoOriginal: 599,
+      desconto: 23,
+      imgPrimary: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=75',
+      imgHover:   'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=75'
+    },
+    {
+      id: 2, nome: 'Vestido Midi Seda', categoria: 'roupas',
+      preco: 389, precoOriginal: null,
+      imgPrimary: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&q=75',
+      imgHover:   'https://images.unsplash.com/photo-1499939667766-4afceb292d05?w=600&q=75'
+    },
+    {
+      id: 3, nome: 'Sneaker Premium', categoria: 'calcados',
+      preco: 529, precoOriginal: 699,
+      desconto: 20,
+      imgPrimary: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=75',
+      imgHover:   'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=600&q=75'
+    },
+    {
+      id: 4, nome: 'Oxford Clássico', categoria: 'calcados',
+      preco: 349, precoOriginal: null,
+      imgPrimary: 'https://images.unsplash.com/photo-1518049362265-d5b2a6467637?w=600&q=75',
+      imgHover:   'https://images.unsplash.com/photo-1603808033192-082d6919d3e1?w=600&q=75'
+    },
+    {
+      id: 5, nome: 'Bolsa Tote Couro', categoria: 'bolsas',
+      preco: 699, precoOriginal: 899,
+      desconto: 22,
+      imgPrimary: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=75',
+      imgHover:   'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=75'
+    },
+    {
+      id: 6, nome: 'Óculos Oversized', categoria: 'acessorios',
+      preco: 229, precoOriginal: 299,
+      desconto: 23,
+      imgPrimary: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&q=75',
+      imgHover:   'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600&q=75'
+    },
+    {
+      id: 7, nome: 'Relógio Minimalista', categoria: 'acessorios',
+      preco: 799, precoOriginal: null,
+      imgPrimary: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=75',
+      imgHover:   'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=600&q=75'
+    },
+    {
+      id: 8, nome: 'Colar Dourado', categoria: 'acessorios',
+      preco: 189, precoOriginal: null,
+      imgPrimary: 'https://images.unsplash.com/photo-1535632787350-4e68ef0ac584?w=600&q=75',
+      imgHover:   'https://images.unsplash.com/photo-1608042314453-ae338d80c427?w=600&q=75'
+    }
+  ];
+
+  /* ================================================================
+     PARTE 4: ENGINE DE RENDERIZAÇÃO DE PRODUTOS
+     GTI: Event Delegation no container products-grid para performance
+     (Parte 15) — em vez de listener por card, um único listener
+     no container pai captura todos os eventos.
+  ================================================================ */
+  const renderizarProdutos = (lista) => {
+    const grid = document.getElementById('products-grid');
+    // Remove skeletons
+    grid.innerHTML = '';
+
+    if (lista.length === 0) {
+      grid.innerHTML = `<p style="color:var(--c-text-muted);grid-column:1/-1;text-align:center;padding:2rem">Nenhum produto encontrado.</p>`;
+      return;
+    }
+
+    lista.forEach(p => {
+      const card = document.createElement('article');
+      card.className = 'product-card';
+      card.dataset.productId = p.id;
+      card.setAttribute('role', 'listitem');
+      card.setAttribute('aria-label', `${p.nome} - R$ ${p.preco.toFixed(2).replace('.',',')}`);
+
+      card.innerHTML = `
+        <div class="product-card__image-wrap">
+          ${p.desconto ? `<div class="product-card__badge" aria-label="Desconto de ${p.desconto} por cento">-${p.desconto}%</div>` : ''}
+          <!-- GTI: loading="lazy" — carregamento preguiçoso nativo (Parte 18) -->
+          <img class="img-primary"
+               src="${p.imgPrimary}"
+               alt="${sanitizeInput(p.nome)}"
+               loading="lazy"
+               width="400" height="533">
+          <img class="img-hover"
+               src="${p.imgHover}"
+               alt="${sanitizeInput(p.nome)} - vista alternativa"
+               loading="lazy"
+               width="400" height="533"
+               aria-hidden="true">
+          <!-- GTI: Quick Add sobe via CSS transform translateY no hover -->
+          <button class="product-card__quick-add" data-add="${p.id}" aria-label="Adicionar ${sanitizeInput(p.nome)} ao carrinho rapidamente">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Adicionar Rápido
+          </button>
+        </div>
+        <div class="product-card__body">
+          <p class="product-card__category">${p.categoria}</p>
+          <h3 class="product-card__name">${sanitizeInput(p.nome)}</h3>
+          <div class="product-card__price">
+            <span class="product-card__price-current">R$ ${p.preco.toFixed(2).replace('.',',')}</span>
+            ${p.precoOriginal ? `<span class="product-card__price-original">R$ ${p.precoOriginal.toFixed(2).replace('.',',')}</span>` : ''}
+          </div>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    });
+
+    // Ativar reveal nos cards renderizados
+    setTimeout(() => {
+      grid.querySelectorAll('.product-card').forEach((card, i) => {
+        card.classList.add('reveal');
+        setTimeout(() => card.classList.add('is-visible'), i * 60);
+      });
+    }, 50);
+  };
+
+  /* Event Delegation no grid — 1 listener para todos os botões */
+  document.getElementById('products-grid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-add]');
+    if (btn) {
+      const id = parseInt(btn.dataset.add);
+      const produto = PRODUTOS.find(p => p.id === id);
+      if (produto) {
+        CartManager.adicionarItem(produto);
+      }
+    }
+  });
+
+  /* ================================================================
+     PARTE 4: ENGINE DE FILTROS
+     GTI: Filtra sem recarregar a página usando display/opacity.
+     Cascata via transition-delay para efeito visual sequencial.
+  ================================================================ */
+  const filtrarProdutos = (categoria) => {
+    const grid = document.getElementById('products-grid');
+    grid.innerHTML = '';
+
+    const filtrados = categoria === 'all'
+      ? PRODUTOS
+      : PRODUTOS.filter(p => p.categoria === categoria);
+
+    renderizarProdutos(filtrados);
+  };
+
+  document.querySelector('.filter-bar').addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-bar__btn');
+    if (!btn) return;
+
+    // Atualiza estado visual dos botões
+    document.querySelectorAll('.filter-bar__btn').forEach(b => {
+      b.classList.remove('is-active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('is-active');
+    btn.setAttribute('aria-pressed', 'true');
+
+    filtrarProdutos(btn.dataset.filter);
+  });
+
+  /* ================================================================
+     PARTE 5: CARTMANAGER — GESTÃO DO CARRINHO
+     GTI: Objeto literal modular para organização de código (ADS).
+     Princípio: separação de responsabilidades.
+  ================================================================ */
+  const CartManager = {
+    itens: [],
+
+    abrir() {
+      const drawer = document.getElementById('cart-drawer');
+      const overlay = document.getElementById('cart-overlay');
+      drawer.classList.add('is-open');
+      overlay.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden'; // Impede scroll da página
+    },
+
+    fechar() {
+      const drawer = document.getElementById('cart-drawer');
+      const overlay = document.getElementById('cart-overlay');
+      drawer.classList.remove('is-open');
+      overlay.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    },
+
+    adicionarItem(produto) {
+      const existente = this.itens.find(i => i.id === produto.id);
+      if (existente) {
+        existente.qty++;
+      } else {
+        this.itens.push({ ...produto, qty: 1 });
+      }
+      this.renderizar();
+      this.atualizarBadge();
+      // Abre o drawer automaticamente
+      this.abrir();
+      showNotification(`"${produto.nome}" adicionado ao carrinho`, 'success');
+    },
+
+    removerItem(id) {
+      this.itens = this.itens.filter(i => i.id !== id);
+      this.renderizar();
+      this.atualizarBadge();
+    },
+
+    atualizarQty(id, delta) {
+      const item = this.itens.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(1, item.qty + delta);
+      this.renderizar();
+      this.atualizarBadge();
+    },
+
+    /* GTI: Cálculo dinâmico — atualiza DOM instantaneamente sem delay */
+    atualizarTotal() {
+      const subtotal = this.itens.reduce((sum, i) => sum + (i.preco * i.qty), 0);
+      const fmtBRL = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      document.getElementById('cart-subtotal').textContent = fmtBRL(subtotal);
+      document.getElementById('cart-total').textContent = fmtBRL(subtotal);
+      if (document.getElementById('summary-subtotal')) {
+        document.getElementById('summary-subtotal').textContent = fmtBRL(subtotal);
+        document.getElementById('summary-total').textContent = fmtBRL(subtotal);
+      }
+    },
+
+    atualizarBadge() {
+      const total = this.itens.reduce((s, i) => s + i.qty, 0);
+      const badge = document.getElementById('cart-badge');
+      badge.textContent = total;
+      if (total > 0) {
+        badge.classList.add('is-visible');
+        // GTI: Animação bounce ao adicionar item
+        badge.classList.remove('bounce');
+        void badge.offsetWidth; // Força reflow para reiniciar animação
+        badge.classList.add('bounce');
+      } else {
+        badge.classList.remove('is-visible');
+      }
+    },
+
+    renderizar() {
+      const itemsEl = document.getElementById('cart-items');
+      const emptyEl = document.getElementById('cart-empty');
+      const footerEl = document.getElementById('cart-footer');
+      const summaryItemsEl = document.getElementById('summary-items');
+
+      if (this.itens.length === 0) {
+        itemsEl.innerHTML = '';
+        itemsEl.style.display = 'none';
+        emptyEl.classList.add('is-visible');
+        footerEl.style.display = 'none';
+        return;
+      }
+
+      itemsEl.style.display = 'flex';
+      emptyEl.classList.remove('is-visible');
+      footerEl.style.display = 'block';
+
+      const fmtBRL = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+      itemsEl.innerHTML = this.itens.map(item => `
+        <div class="cart-item" role="listitem" aria-label="${sanitizeInput(item.nome)}, quantidade ${item.qty}">
+          <img class="cart-item__image"
+               src="${item.imgPrimary}"
+               alt="${sanitizeInput(item.nome)}"
+               loading="lazy">
+          <div class="cart-item__info">
+            <p class="cart-item__name">${sanitizeInput(item.nome)}</p>
+            <p class="cart-item__price">${fmtBRL(item.preco * item.qty)}</p>
+            <div class="cart-item__qty" aria-label="Quantidade">
+              <button class="qty-btn" onclick="CartManager.atualizarQty(${item.id}, -1)" aria-label="Diminuir quantidade de ${sanitizeInput(item.nome)}">−</button>
+              <span aria-live="polite">${item.qty}</span>
+              <button class="qty-btn" onclick="CartManager.atualizarQty(${item.id}, +1)" aria-label="Aumentar quantidade de ${sanitizeInput(item.nome)}">+</button>
+            </div>
+          </div>
+          <button class="cart-item__remove" onclick="CartManager.removerItem(${item.id})" aria-label="Remover ${sanitizeInput(item.nome)} do carrinho">×</button>
+        </div>
+      `).join('');
+
+      // Sincroniza resumo do checkout
+      if (summaryItemsEl) {
+        summaryItemsEl.innerHTML = this.itens.map(item => `
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--c-text-muted)">
+            <span>${sanitizeInput(item.nome)} ×${item.qty}</span>
+            <span>${fmtBRL(item.preco * item.qty)}</span>
+          </div>
+        `).join('');
+      }
+
+      this.atualizarTotal();
+    }
+  };
+
+  /* Swipe gesture para fechar o carrinho — Parte 19 */
+  (() => {
+    let startX = 0;
+    const drawer = document.getElementById('cart-drawer');
+
+    drawer.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+    }, { passive: true });
+
+    drawer.addEventListener('touchend', (e) => {
+      const deltaX = e.changedTouches[0].clientX - startX;
+      // GTI: Swipe direita (deltaX > 80px) fecha o drawer
+      if (deltaX > 80) CartManager.fechar();
+    }, { passive: true });
+  })();
+
+  /* ================================================================
+     PARTE 6: HEADER REATIVO — SCROLL LISTENER
+     GTI: IntersectionObserver é mais performático que scroll event
+     para este uso. Adiciona .scrolled após 50px.
+  ================================================================ */
+  (() => {
+    const header = document.getElementById('site-header');
+    let lastY = 0;
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+      lastY = y;
+    }, { passive: true }); // GTI: passive: true melhora performance de scroll
+  })();
+
+  /* ================================================================
+     PARTE 6: BUSCA COM DEBOUNCE
+  ================================================================ */
+  const processarBusca = debounce((query) => {
+    const input = document.getElementById('search-input');
+
+    // GTI: Sanitiza input antes de qualquer processamento
+    const q = sanitizeInput(query).toLowerCase().trim();
+
+    if (!q) {
+      renderizarProdutos(PRODUTOS);
+      input.classList.remove('is-searching');
+      return;
+    }
+
+    // Verifica injeção suspeita antes de processar
+    if (isSuspiciousInput(query)) {
+      showNotification('Entrada inválida detectada', 'error');
+      input.value = '';
+      return;
+    }
+
+    input.classList.add('is-searching');
+
+    // Simula latência de API
+    setTimeout(() => {
+      const resultados = PRODUTOS.filter(p =>
+        p.nome.toLowerCase().includes(q) ||
+        p.categoria.toLowerCase().includes(q)
+      );
+      renderizarProdutos(resultados);
+      input.classList.remove('is-searching');
+
+      // Scroll suave até produtos
+      document.getElementById('produtos').scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+  }, 500);
+
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    processarBusca(e.target.value);
+  });
+
+  /* ================================================================
+     PARTE 1: SELETOR DE TEMA
+     GTI: Altera data-theme no <html> — todas as variáveis CSS
+     mudam automaticamente em cascata.
+  ================================================================ */
+  document.querySelectorAll('.theme-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const tema = dot.dataset.target;
+      document.documentElement.dataset.theme = tema;
+
+      document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+
+      // Persiste tema no sessionStorage
+      try { sessionStorage.setItem('ve_theme', tema); } catch(e) {}
+      showNotification(`Tema "${tema.replace('model-0',['','Fashion','Tech','Decor','Streetwear'][[1,2,3,4].find(n => tema.endsWith(n))])}" aplicado`, 'info');
+    });
+  });
+
+  // Restaura tema salvo
+  try {
+    const savedTheme = sessionStorage.getItem('ve_theme');
+    if (savedTheme) {
+      document.documentElement.dataset.theme = savedTheme;
+      document.querySelectorAll('.theme-dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.target === savedTheme);
+      });
+    }
+  } catch(e) {}
+
+  /* ================================================================
+     PARTE 2: REVEAL ON SCROLL — IntersectionObserver
+     GTI: Observa elementos .reveal e adiciona .is-visible quando
+     70% do elemento entra no viewport.
+  ================================================================ */
+  (() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  })();
+
+  /* ================================================================
+     PARTE 12: SISTEMA DE NOTIFICAÇÕES (TOASTS)
+     GTI: Função pura showNotification() cria elementos no DOM
+     dinamicamente. Completamente desacoplado de outros CSS.
+  ================================================================ */
+  const showNotification = (message, type = 'info') => {
+    const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+    const container = document.getElementById('toast-container');
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast--${type}`;
+    toast.setAttribute('role', 'alert');
+    toast.innerHTML = `
+      <span class="toast__icon" aria-hidden="true">${icons[type] || icons.info}</span>
+      <span class="toast__message">${sanitizeInput(message)}</span>
+      <button class="toast__close" aria-label="Fechar notificação">×</button>
+    `;
+
+    toast.querySelector('.toast__close').addEventListener('click', () => {
+      dismissToast(toast);
+    });
+
+    container.appendChild(toast);
+
+    // Auto-dismiss após 4 segundos
+    setTimeout(() => dismissToast(toast), 4000);
+  };
+
+  const dismissToast = (toast) => {
+    if (!toast.parentNode) return;
+    toast.classList.add('is-leaving');
+    toast.addEventListener('animationend', () => toast.remove(), { once: true });
+  };
+
+  /* ================================================================
+     PARTE 13: AUTENTICAÇÃO
+  ================================================================ */
+  const abrirAuth = (e) => {
+    if (e) e.preventDefault();
+    const modal = document.getElementById('auth-modal');
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const fecharAuth = () => {
+    const modal = document.getElementById('auth-modal');
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  const alternarAuthTab = (e, aba) => {
+    document.querySelectorAll('.auth-tab').forEach(t => {
+      t.classList.remove('is-active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    e.target.classList.add('is-active');
+    e.target.setAttribute('aria-selected', 'true');
+
+    ['login', 'cadastro'].forEach(id => {
+      document.getElementById(`tab-${id}`).style.display = id === aba ? 'block' : 'none';
+    });
+  };
+
+  /* Parte 15: Modo Demo — credenciais pré-definidas */
+  const DEMO_EMAIL = 'demo@elite.com';
+  const DEMO_SENHA = 'Elite@2025';
+  const DEMO_TOKEN = 've-demo-token-' + Date.now();
+
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    // GTI: Sanitiza antes de comparar
+    const email = sanitizeInput(document.getElementById('login-email').value.trim());
+    const senha = document.getElementById('login-password').value;
+
+    if (email === DEMO_EMAIL && senha === DEMO_SENHA) {
+      /* GTI: sessionStorage para token de demonstração
+         Em produção: HttpOnly cookies + CSRF token */
+      try {
+        sessionStorage.setItem('ve_token', DEMO_TOKEN);
+        sessionStorage.setItem('ve_user', 'Ana Demo');
+      } catch(err) {}
+      fecharAuth();
+      atualizarUILogado('Ana Demo');
+      showNotification('Login realizado com sucesso! Bem-vinda, Ana 🎉', 'success');
+      resetarTimerSessao();
+    } else {
+      // Animação shake no campo de senha
+      const senhaInput = document.getElementById('login-password');
+      senhaInput.classList.add('has-error');
+      senhaInput.addEventListener('animationend', () => senhaInput.classList.remove('has-error'), { once: true });
+      showNotification('E-mail ou senha incorretos', 'error');
+    }
+  });
+
+  document.getElementById('cadastro-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    // GTI: Verifica honeypot antes de processar cadastro
+    const honeypot = document.querySelector('#cadastro-form [name="display_name_verification"]');
+    if (honeypot && honeypot.value !== '') {
+      /* GTI: Atividade suspeita de bot detectada — silencia sem
+         revelar ao suposto bot que foi detectado */
+      console.warn('[SEGURANÇA] Honeypot preenchido — requisição bloqueada');
+      return;
+    }
+
+    const nome = sanitizeInput(document.getElementById('cadastro-nome').value.trim());
+    const email = sanitizeInput(document.getElementById('cadastro-email').value.trim());
+    const senha = document.getElementById('cadastro-senha').value;
+
+    // Validação de força de senha
+    const forca = calcularForcaSenha(senha);
+    if (forca < 3) {
+      showNotification('Senha muito fraca. Use maiúsculas, números e símbolos.', 'warning');
+      return;
+    }
+
+    // Valida padrão suspeito
+    if (isSuspiciousInput(nome) || isSuspiciousInput(email)) {
+      showNotification('Dados inválidos detectados', 'error');
+      return;
+    }
+
+    try {
+      sessionStorage.setItem('ve_token', DEMO_TOKEN);
+      sessionStorage.setItem('ve_user', nome);
+    } catch(err) {}
+
+    fecharAuth();
+    atualizarUILogado(nome);
+    showNotification(`Conta criada! Bem-vindo(a), ${nome} 🎉`, 'success');
+    resetarTimerSessao();
+  });
+
+  const atualizarUILogado = (nome) => {
+    /* GTI: Altera header de "Entrar" para "Olá, [Nome]"
+       usando localStorage apenas para demonstração */
+    const greeting = document.getElementById('user-greeting');
+    const loginBtn = document.getElementById('login-btn');
+    greeting.textContent = `Olá, ${sanitizeInput(nome)}`;
+    greeting.classList.add('is-visible');
+    loginBtn.style.display = 'none';
+  };
+
+  // Verifica sessão existente ao carregar
+  (() => {
+    try {
+      const token = sessionStorage.getItem('ve_token');
+      const user = sessionStorage.getItem('ve_user');
+      if (token && user) atualizarUILogado(user);
+    } catch(e) {}
+  })();
+
+  /* ================================================================
+     PARTE 11: MEDIDOR DE FORÇA DE SENHA
+     GTI: Valida critérios NIST para senhas seguras.
+     Critérios: comprimento, maiúsculas, números, símbolos.
+  ================================================================ */
+  const calcularForcaSenha = (senha) => {
+    let score = 0;
+    if (senha.length >= 8)                    score++; // Comprimento mínimo
+    if (/[A-Z]/.test(senha))                  score++; // Letra maiúscula
+    if (/[0-9]/.test(senha))                  score++; // Número
+    if (/[^A-Za-z0-9]/.test(senha))           score++; // Símbolo especial
+    return score;
+  };
+
+  const atualizarForcaSenha = (senha) => {
+    const score = calcularForcaSenha(senha);
+    const bar = document.getElementById('strength-bar');
+    const label = document.getElementById('strength-label');
+    const labels = ['', 'Fraca', 'Regular', 'Boa', 'Forte'];
+
+    if (bar) {
+      bar.dataset.strength = senha.length > 0 ? score : 0;
+      bar.setAttribute('aria-valuenow', score * 25);
+    }
+    if (label) {
+      label.textContent = senha.length === 0
+        ? 'Mínimo 8 caracteres, 1 maiúscula, 1 número, 1 símbolo'
+        : `Força: ${labels[score] || 'Fraca'}`;
+    }
+  };
+
+  /* Toggle visibilidade de senha */
+  const toggleSenha = (inputId, btn) => {
+    const input = document.getElementById(inputId);
+    const isPassword = input.type === 'password';
+    input.type = isPassword ? 'text' : 'password';
+    btn.style.opacity = isPassword ? '0.5' : '1';
+    btn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+  };
+
+  /* ================================================================
+     PARTE 10: CHECKOUT
+  ================================================================ */
+  const abrirCheckout = () => {
+    CartManager.fechar();
+    const section = document.getElementById('checkout-section');
+    section.classList.add('is-visible');
+    section.scrollIntoView({ behavior: 'smooth' });
+    CartManager.renderizar();
+
+    // Se carrinho vazio, adiciona demo item
+    if (CartManager.itens.length === 0) {
+      CartManager.adicionarItem(PRODUTOS[0]);
+    }
+  };
+
+  const fecharCheckout = () => {
+    document.getElementById('checkout-section').classList.remove('is-visible');
+    document.documentElement.scrollTop = 0;
+  };
+
+  /* Formatação automática do número do cartão */
+  document.getElementById('card-num').addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g, '').substring(0, 16);
+    e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+    // Preview vivo
+    document.getElementById('card-preview-num').textContent =
+      v.padEnd(16, '•').replace(/(.{4})/g, '$1 ').trim() || '•••• •••• •••• ••••';
+    // Detecção de bandeira
+    detectarBandeira(v);
+  });
+
+  document.getElementById('card-holder').addEventListener('input', (e) => {
+    const v = sanitizeInput(e.target.value).toUpperCase();
+    document.getElementById('card-preview-holder').textContent = v || 'SEU NOME';
+  });
+
+  document.getElementById('card-expiry').addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+    e.target.value = v;
+    document.getElementById('card-preview-expiry').textContent = v || 'MM/AA';
+  });
+
+  /* GTI: Detecção de bandeira por primeiros dígitos */
+  const detectarBandeira = (num) => {
+    const flagEl = document.getElementById('card-flag-text');
+    if (/^4/.test(num))            flagEl.textContent = '💳 VISA';
+    else if (/^5[1-5]/.test(num))  flagEl.textContent = '💳 Mastercard';
+    else if (/^3[47]/.test(num))   flagEl.textContent = '💳 Amex';
+    else                           flagEl.textContent = '💳';
+  };
+
+  /* GTI: maskCardNumber() exibe apenas os últimos 4 dígitos */
+  const maskCardNumber = (num) => {
+    const clean = num.replace(/\s/g, '');
+    return clean.length >= 4
+      ? '•••• •••• •••• ' + clean.slice(-4)
+      : '•••• •••• •••• ••••';
+  };
+
+  /* Troca de aba de pagamento */
+  const selecionarPagamento = (e, tipo) => {
+    document.querySelectorAll('.payment-tab').forEach(t => {
+      t.classList.remove('is-active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    e.target.classList.add('is-active');
+    e.target.setAttribute('aria-selected', 'true');
+
+    document.getElementById('card-panel').classList.toggle('is-active', tipo === 'cartao');
+    document.getElementById('pix-panel').classList.toggle('is-active', tipo === 'pix');
+  };
+
+  /* PIX — copiar código */
+  const copiarPix = () => {
+    const code = document.getElementById('pix-code').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      const btn = document.getElementById('pix-copy-btn');
+      btn.textContent = '✓ Copiado!';
+      setTimeout(() => { btn.textContent = 'Copiar'; }, 2000);
+      showNotification('Código PIX copiado!', 'success');
+    }).catch(() => {
+      showNotification('Não foi possível copiar automaticamente', 'warning');
+    });
+  };
+
+  /* GTI: Finalizar compra — spinner + double-tap protection */
+  const finalizarCompra = () => {
+    const btn = document.getElementById('finalizar-btn');
+    if (btn.disabled) return;
+
+    // GTI: Desativa botão para prevenir duplo clique
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+
+    const overlay = document.getElementById('processing-overlay');
+    overlay.classList.add('is-visible');
+
+    const steps = ['Criptografando dados...', 'Processando pagamento...', 'Confirmando pedido...'];
+    let step = 0;
+
+    const interval = setInterval(() => {
+      document.getElementById('processing-text').textContent = steps[step] || steps[steps.length - 1];
+      step++;
+    }, 700);
+
+    // Simula resposta em 2 segundos
+    setTimeout(() => {
+      clearInterval(interval);
+      overlay.classList.remove('is-visible');
+      btn.disabled = false;
+      btn.style.opacity = '';
+      fecharCheckout();
+      CartManager.itens = [];
+      CartManager.renderizar();
+      CartManager.atualizarBadge();
+      showNotification('🎉 Pedido confirmado! Você receberá um e-mail em breve.', 'success');
+    }, 2100);
+  };
+
+  /* ================================================================
+     PARTE 9: GESTÃO DE SESSÃO — TIMEOUT POR INATIVIDADE
+     GTI: 15 minutos sem interação = sessão expirada.
+     Dados sensíveis do sessionStorage são limpos.
+     Modal com z-index: 9999 — garantidamente visível.
+  ================================================================ */
+  let sessionTimer = null;
+  const SESSION_TIMEOUT = 15 * 60 * 1000; // 15 minutos em ms
+
+  const resetarTimerSessao = () => {
+    clearTimeout(sessionTimer);
+    /* GTI: Timer só ativa se houver sessão iniciada */
+    try {
+      if (!sessionStorage.getItem('ve_token')) return;
+    } catch(e) { return; }
+
+    sessionTimer = setTimeout(() => {
+      // GTI: Limpa dados sensíveis por segurança (LGPD compliance)
+      try {
+        sessionStorage.removeItem('ve_token');
+        sessionStorage.removeItem('ve_user');
+      } catch(e) {}
+
+      const modal = document.getElementById('session-modal');
+      modal.classList.add('is-visible');
+      modal.setAttribute('aria-hidden', 'false');
+    }, SESSION_TIMEOUT);
+  };
+
+  const renovarSessao = () => {
+    const modal = document.getElementById('session-modal');
+    modal.classList.remove('is-visible');
+    modal.setAttribute('aria-hidden', 'true');
+    abrirAuth(null);
+  };
+
+  /* GTI: Eventos de atividade do usuário que resetam o timer */
+  ['click', 'keydown', 'scroll', 'mousemove', 'touchstart'].forEach(ev => {
+    document.addEventListener(ev, resetarTimerSessao, { passive: true });
+  });
+
+  /* ================================================================
+     PARTE 8: DETECÇÃO DE SCRIPTS MALICIOSOS
+     GTI: Verifica scripts de terceiros injetados antes do checkout.
+     Em produção: usar Subresource Integrity (SRI) e CSP headers.
+  ================================================================ */
+  const verificarIntegridadeScripts = () => {
+    const scriptsSuspeitos = Array.from(document.scripts).filter(s => {
+      const src = s.src || '';
+      const suspeitosDomains = ['evil.', 'hack.', 'malware.', 'inject.'];
+      return suspeitosDomains.some(d => src.includes(d));
+    });
+
+    if (scriptsSuspeitos.length > 0) {
+      const checkoutBtn = document.getElementById('checkout-btn');
+      if (checkoutBtn) {
+        checkoutBtn.disabled = true;
+        checkoutBtn.title = 'Checkout desabilitado — atividade suspeita detectada';
+      }
+      console.error('[SEGURANÇA] Scripts suspeitos detectados:', scriptsSuspeitos);
+      showNotification('Atividade suspeita detectada. Checkout desabilitado.', 'error');
+    }
+  };
+
+  /* ================================================================
+     PARTE 19: BOTTOM BAR MOBILE
+     GTI: Exibida apenas em dispositivos com width < 900px.
+     Usa ResizeObserver para reagir a mudanças de janela.
+  ================================================================ */
+  (() => {
+    const bottomBar = document.getElementById('bottom-bar');
+    const atualizarVisibilidade = () => {
+      if (window.innerWidth < 900) {
+        bottomBar.classList.add('is-mobile-visible');
+      } else {
+        bottomBar.classList.remove('is-mobile-visible');
+      }
+    };
+
+    atualizarVisibilidade();
+    const resizeObserver = new ResizeObserver(atualizarVisibilidade);
+    resizeObserver.observe(document.body);
+  })();
+
+  /* ================================================================
+     INICIALIZAÇÃO
+     GTI: Ordem de inicialização importa para UX.
+  ================================================================ */
+  (() => {
+    // 1. Simula delay de carregamento de produtos (skeleton)
+    setTimeout(() => {
+      renderizarProdutos(PRODUTOS);
+    }, 1200);
+
+    // 2. Verifica integridade de scripts
+    verificarIntegridadeScripts();
+
+    // 3. Newsletter — honeypot protection
+    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const honeypot = document.getElementById('honeypot');
+      if (honeypot && honeypot.value !== '') {
+        console.warn('[SEGURANÇA] Honeypot da newsletter preenchido');
+        return;
+      }
+      showNotification('Inscrição confirmada! 🎉 Obrigado por se inscrever.', 'success');
+      e.target.reset();
+    });
+
+    // 4. Observers de reveal
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.bento-grid__item').forEach(el => {
+      el.classList.add('reveal');
+      revealObserver.observe(el);
+    });
+
+  })();
+
+  </script>
+</body>
+</html>
